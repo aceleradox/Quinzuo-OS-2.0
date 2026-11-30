@@ -111,3 +111,181 @@
 .icon-card:hover { border-color: var(--quinzuo-cyan); transform: translateY(-2px); }
 .icon-card .big { font-size: 28px; display: block; margin-bottom: 6px; }
 .icon-card .lbl { font-size: 10px; font-weight: 700; color: #cbd5e1; word-break: break-word; }
+
+/* Campo Minado (Minesweeper) */
+.ms-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: #171717;
+    color: #f3f3f3;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none;
+}
+
+.ms-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: #1f1f1f;
+    border-bottom: 1px solid #2e2e2e;
+    flex-shrink: 0;
+}
+
+.ms-diff-group {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.ms-diff-btn,
+.ms-flag-toggle {
+    background: #2d2d2d;
+    border: 1px solid #454545;
+    color: #e5e5e5;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.ms-diff-btn:hover,
+.ms-flag-toggle:hover {
+    background: #3a3a3a;
+    border-color: #666666;
+}
+
+.ms-diff-btn.active,
+.ms-flag-toggle.active {
+    background: #0078d7;
+    border-color: #4cc2ff;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.ms-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #202020;
+    border-bottom: 1px solid #2d2d2d;
+    flex-shrink: 0;
+}
+
+.ms-led {
+    min-width: 68px;
+    padding: 4px 8px;
+    background: #0a0a0a;
+    border: 2px inset #3b3b3b;
+    color: #ff3b30;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-shadow: 0 0 8px rgba(255, 59, 48, 0.55);
+    font-variant-numeric: tabular-nums;
+}
+
+.ms-face {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: #333333;
+    border: 2px outset #555555;
+    cursor: pointer;
+    transition: background 0.1s ease;
+}
+
+.ms-face:hover { background: #404040; }
+.ms-face:active { border-style: inset; }
+
+.ms-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: #a6a6a6;
+    background: #1a1a1a;
+    border-bottom: 1px solid #282828;
+    flex-shrink: 0;
+}
+
+.ms-board-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: #141414;
+}
+
+.ms-board {
+    display: grid;
+    gap: 1px;
+    padding: 4px;
+    background: #262626;
+    border: 2px solid #3c3c3c;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.ms-cell {
+    width: var(--ms-cell-size, 32px);
+    height: var(--ms-cell-size, 32px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: 'Segoe UI', Consolas, sans-serif;
+    font-size: calc(var(--ms-cell-size, 32px) * 0.56);
+    font-weight: 800;
+    background: #3a3a3a;
+    border-top: 2px solid #5c5c5c;
+    border-left: 2px solid #5c5c5c;
+    border-right: 2px solid #222222;
+    border-bottom: 2px solid #222222;
+    color: #ffffff;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.ms-cell:hover:not(.revealed) {
+    background: #474747;
+}
+
+.ms-cell:active:not(.revealed):not(.flagged) {
+    border-color: #2b2b2b;
+    background: #2b2b2b;
+}
+
+.ms-cell.revealed {
+    background: #1d1d1d;
+    border: 1px solid #2c2c2c;
+    cursor: default;
+}
+
+.ms-cell.exploded {
+    background: #e81123;
+    border-color: #ff6b78;
+}
+
+.ms-cell.wrong-flag {
+    background: #4c1d1d;
+}
+
+.ms-cell.question {
+    color: #fbbf24;
+}

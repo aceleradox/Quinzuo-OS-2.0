@@ -22,6 +22,7 @@ import './config.js';
 import './notepad.js';
 import './browser.js';
 import './arcade.js';
+import './minesweeper.js';
 import './personalizar.js';
 import './office.js';
 import './word.js';

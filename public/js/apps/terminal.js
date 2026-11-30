@@ -64,7 +64,26 @@ defineApp('terminal', {
                 case 'uname': print('QuinzuoOS 5.8 Cognitive-VM x86_wasm GNU/Feminino'); return;
                 case 'uptime': print(`Uptime: ${Math.floor((Date.now() - state.startTime) / 1000)}s · Capacidade ${cogStats.baseCap}`); return;
                 case 'neofetch':
-                    print(`       /\\\n      /  \\\n     /\\   \\\n    /      \\\n   /   ,,   \\\n  /   |  |   \\\n /_-''    ''-_\\\nquinzuo@quinzuo-os\n---------------\nOS: Quinzuo OS Static 5.8\nKernel: Cognitive-VM (WebAssembly)\nCórtex: ${cogStats.cortex}\nCapacidade: ${cogStats.baseCap}\nShell: qsh 5.8`, 'text-cyan-200');
+                    print([
+                        '          ▄▄██▄▄          ',
+                        '      ▄▄████▀▀████▄▄ ▄▄▄  ',
+                        '     ████        ████ ▀██ ',
+                        '     ███          ███▄██▀ ',
+                        '     ███        ▄████▀    ',
+                        '     ███     ▄████▀  ███  ',
+                        '   ▄ ███  ▄████▀ ▄   ███  ',
+                        ' ▄█▀  ▄████▀  ▄  ██▄ ███  ',
+                        ' ▀█████▀   ▀██████████▀   ',
+                        '             ▀▀▀▀▀ ▀████▄ ',
+                        '',
+                        'quinzuo@quinzuo-os',
+                        '------------------',
+                        'OS: Quinzuo OS Static 5.8',
+                        'Kernel: Cognitive-VM (WebAssembly)',
+                        `Córtex: ${cogStats.cortex}`,
+                        `Capacidade: ${cogStats.baseCap}`,
+                        'Shell: qsh 5.8'
+                    ].join('\n'), 'text-cyan-300');
                     return;
                 case 'ls': {
                     const files = args[0] === 'vhd' || !args.length

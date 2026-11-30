@@ -1,49 +1,669 @@
-#biosScreen {
-    background: radial-gradient(circle at 50% 0%, #0b1220 0%, #01040c 70%);
-}
-.bios-shell {
-    width: min(1050px, 96vw);
-    max-height: 94vh;
-    overflow: auto;
-    background: rgba(2, 6, 23, 0.94);
-    border: 1px solid #1e40af;
-    border-radius: 14px;
-    box-shadow: 0 0 70px rgba(37, 99, 235, 0.25), inset 0 0 60px rgba(30, 64, 175, 0.1);
-    padding: 22px 26px;
-    font-family: 'Cascadia Code', 'Consolas', monospace;
-}
-.bios-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 16px; }
-.bios-logo { font-size: 26px; font-weight: 900; letter-spacing: 0.18em; color: #60a5fa; text-shadow: 0 0 22px rgba(96,165,250,0.6); }
-.bios-sub { font-size: 10px; color: #64748b; margin-top: 3px; letter-spacing: 0.1em; }
-.bios-version { text-align: right; font-size: 10px; color: #93c5fd; line-height: 1.7; }
-.bios-grid { display: grid; grid-template-columns: 230px 1fr; gap: 18px; }
-.bios-nav { display: flex; flex-direction: column; gap: 5px; }
-.bios-nav button {
-    text-align: left; padding: 9px 11px; border-radius: 7px; cursor: pointer;
-    background: rgba(30, 58, 138, 0.18); border: 1px solid transparent;
-    color: #94a3b8; font-size: 11px; font-weight: 700; font-family: inherit;
-}
-.bios-nav button:hover { background: rgba(59, 130, 246, 0.22); color: #e2e8f0; }
-.bios-nav button.active { background: rgba(37, 99, 235, 0.35); border-color: #3b82f6; color: white; }
-.bios-body { min-height: 300px; }
-.bios-section-title { font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.bios-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.bios-form .full { grid-column: 1 / -1; }
-.bios-form label { display: flex; flex-direction: column; gap: 5px; font-size: 10px; color: #94a3b8; }
-.bios-form select, .bios-form input[type=number] {
-    background: #020617; border: 1px solid #1e40af; color: #e2e8f0;
-    padding: 7px 9px; border-radius: 6px; font-size: 11px; font-family: inherit; outline: none;
-}
-.bios-form input[type=range] { accent-color: #3b82f6; }
-.bios-form label.qz-check { flex-direction: row; align-items: center; font-size: 11px; color: #cbd5e1; }
-.bios-foot { border-top: 1px solid #1e3a8a; margin-top: 16px; padding-top: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bios-hint { margin-left: auto; font-size: 9px; color: #475569; }
-.bios-memory-bar { height: 7px; border-radius: 6px; background: #0f172a; border: 1px solid #1e40af; overflow: hidden; margin-top: 8px; }
-.bios-memory-bar > div { height: 100%; background: linear-gradient(90deg, #2563eb, #06b6d4); transition: width 0.3s; }
-.bios-log { background: #000; border: 1px solid #1e3a8a; border-radius: 6px; padding: 10px; font-size: 10px; color: #4ade80; line-height: 1.6; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+/* BelaNovaEFI — Estilo Windows 10 Fluent / Settings */
 
-@media (max-width: 720px) {
-    .bios-grid { grid-template-columns: 1fr; }
-    .bios-nav { flex-direction: row; flex-wrap: wrap; }
-    .bios-form { grid-template-columns: 1fr; }
+#biosScreen {
+    background:
+        radial-gradient(ellipse at 68% 42%, rgba(0, 120, 215, 0.42) 0%, rgba(0, 66, 117, 0.28) 38%, transparent 72%),
+        linear-gradient(135deg, #041426 0%, #071e38 45%, #020a14 100%);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 20px;
+}
+
+.bios-shell {
+    --w10-accent: #0078d7;
+    --w10-accent-hover: #1a86dc;
+    --w10-accent-active: #005a9e;
+    --w10-bg: #171717;
+    --w10-sidebar: #1f1f1f;
+    --w10-surface: #252525;
+    --w10-surface-hover: #2f2f2f;
+    --w10-border: #333333;
+    --w10-border-strong: #666666;
+    --w10-text: #ffffff;
+    --w10-text-muted: #a6a6a6;
+    --w10-text-dim: #767676;
+
+    width: min(1020px, 96vw);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--w10-bg);
+    border: 1px solid #3c3c3c;
+    border-radius: 0;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    padding: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--w10-text);
+}
+
+.bios-shell.bios-embedded {
+    width: 100%;
+    max-height: 100%;
+    height: 100%;
+    border: none;
+    box-shadow: none;
+}
+
+/* Barra de título estilo janela do Windows 10 */
+.bios-titlebar {
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 0 14px;
+    background: #141414;
+    border-bottom: 1px solid #262626;
+    font-size: 12px;
+    color: #d4d4d4;
+}
+
+.bios-titlebar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.bios-win-logo-img {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: block;
+    object-fit: contain;
+}
+
+.bios-titlebar-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+}
+
+.bios-titlebar-right {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.bios-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 12px;
+    font-size: 11px;
+    color: #b8b8b8;
+}
+
+.bios-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6ccb5f;
+    box-shadow: 0 0 6px rgba(108, 203, 95, 0.55);
+}
+
+.bios-win-captions {
+    display: flex;
+    height: 100%;
+}
+
+.bios-win-caption {
+    width: 44px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #cccccc;
+    background: transparent;
+    border: none;
+    cursor: default;
+    user-select: none;
+}
+
+.bios-win-caption.is-interactive {
+    cursor: pointer;
+}
+
+.bios-win-caption.is-interactive:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.bios-win-caption.is-close.is-interactive:hover {
+    background: #e81123;
+    color: #ffffff;
+}
+
+/* Corpo em duas colunas (Configurações do Windows 10) */
+.bios-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    background: var(--w10-bg);
+}
+
+/* Navegação lateral esquerda */
+.bios-sidebar {
+    background: var(--w10-sidebar);
+    border-right: 1px solid #2b2b2b;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.bios-brand-block {
+    padding: 18px 18px 14px;
+    border-bottom: 1px solid #2b2b2b;
+}
+
+.bios-logo {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bios-logo-accent {
+    color: #4cc2ff;
+    font-weight: 400;
+}
+
+.bios-sub {
+    font-size: 11px;
+    color: var(--w10-text-muted);
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+.bios-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+    gap: 2px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.bios-nav button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 11px 18px;
+    border-radius: 0;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: #d6d6d6;
+    font-size: 13px;
+    font-weight: 400;
+    font-family: inherit;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.bios-nav button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    background: transparent;
+    transition: background 0.12s ease;
+}
+
+.bios-nav button:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+}
+
+.bios-nav button.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.bios-nav button.active::before {
+    background: var(--w10-accent);
+}
+
+.bios-nav-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #cfcfcf;
+}
+
+.bios-nav button.active .bios-nav-icon {
+    color: #4cc2ff;
+}
+
+.bios-version {
+    padding: 12px 18px;
+    border-top: 1px solid #2b2b2b;
+    font-size: 11px;
+    color: var(--w10-text-dim);
+    line-height: 1.55;
+}
+
+.bios-version strong {
+    color: var(--w10-text-muted);
+    font-weight: 600;
+}
+
+/* Conteúdo principal à direita */
+.bios-body {
+    flex: 1;
+    min-height: 360px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 26px 34px 28px;
+    background: var(--w10-bg);
+}
+
+.bios-shell.bios-embedded .bios-body {
+    max-height: none;
+}
+
+.bios-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.bios-body::-webkit-scrollbar-track {
+    background: #171717;
+}
+
+.bios-body::-webkit-scrollbar-thumb {
+    background: #484848;
+    border-radius: 0;
+}
+
+.bios-body::-webkit-scrollbar-thumb:hover {
+    background: #686868;
+}
+
+.bios-section {
+    display: none;
+    animation: w10SectionIn 0.14s ease-out;
+}
+
+.bios-section.active {
+    display: block;
+}
+
+@keyframes w10SectionIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.bios-section-title {
+    font-size: 24px;
+    font-weight: 300;
+    color: #ffffff;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+.bios-section-desc {
+    font-size: 12px;
+    color: var(--w10-text-muted);
+    margin: 0 0 22px;
+}
+
+.bios-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 22px;
+}
+
+.bios-form .full {
+    grid-column: 1 / -1;
+}
+
+.bios-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+    color: #f2f2f2;
+}
+
+.bios-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.bios-field-label {
+    font-size: 13px;
+    font-weight: 400;
+    color: #f2f2f2;
+}
+
+.bios-field-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4cc2ff;
+}
+
+/* Inputs e Selects estilo Windows 10 */
+.bios-form select,
+.bios-form input[type="number"] {
+    background: #1f1f1f;
+    border: 2px solid #595959;
+    color: #ffffff;
+    padding: 7px 10px;
+    border-radius: 0;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.bios-form select:hover,
+.bios-form input[type="number"]:hover {
+    border-color: #8c8c8c;
+    background: #252525;
+}
+
+.bios-form select:focus,
+.bios-form input[type="number"]:focus {
+    border-color: var(--w10-accent);
+    background: #1c1c1c;
+}
+
+.bios-form select option {
+    background: #252525;
+    color: #ffffff;
+}
+
+/* Sliders estilo Windows 10 */
+.bios-form input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    margin: 2px 0;
+}
+
+.bios-form input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: #666666;
+    border-radius: 0;
+}
+
+.bios-form input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 8px;
+    height: 22px;
+    margin-top: -10px;
+    border-radius: 4px;
+    background: var(--w10-accent);
+    border: none;
+    transition: background 0.12s ease;
+}
+
+.bios-form input[type="range"]:hover::-webkit-slider-thumb {
+    background: #ffffff;
+}
+
+.bios-form input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: #666666;
+    border-radius: 0;
+}
+
+.bios-form input[type="range"]::-moz-range-thumb {
+    width: 8px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--w10-accent);
+    border: none;
+}
+
+/* Toggle Switches estilo Windows 10 */
+.bios-toggle-group {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 4px;
+}
+
+.bios-toggle-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.bios-toggle-title {
+    font-size: 13px;
+    font-weight: 400;
+    color: #f2f2f2;
+}
+
+.bios-toggle-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bios-toggle-control input[type="checkbox"] {
+    position: relative;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 44px;
+    height: 20px;
+    border-radius: 10px;
+    background: transparent;
+    border: 2px solid #999999;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.bios-toggle-control input[type="checkbox"]::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #cccccc;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.bios-toggle-control input[type="checkbox"]:hover {
+    border-color: #ffffff;
+}
+
+.bios-toggle-control input[type="checkbox"]:hover::after {
+    background: #ffffff;
+}
+
+.bios-toggle-control input[type="checkbox"]:checked {
+    background: var(--w10-accent);
+    border-color: var(--w10-accent);
+}
+
+.bios-toggle-control input[type="checkbox"]:checked:hover {
+    background: var(--w10-accent-hover);
+    border-color: var(--w10-accent-hover);
+}
+
+.bios-toggle-control input[type="checkbox"]:checked::after {
+    transform: translateX(24px);
+    background: #ffffff;
+}
+
+.bios-toggle-state {
+    font-size: 13px;
+    color: #cccccc;
+}
+
+/* Barra de memória e cartão de informações */
+.bios-info-card {
+    background: #1f1f1f;
+    border: 1px solid #2f2f2f;
+    padding: 14px 16px;
+}
+
+.bios-info-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #d4d4d4;
+}
+
+.bios-memory-bar {
+    height: 4px;
+    border-radius: 0;
+    background: #333333;
+    border: none;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.bios-memory-bar > div {
+    height: 100%;
+    background: var(--w10-accent);
+    transition: width 0.2s ease;
+}
+
+.bios-submeta {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--w10-text-muted);
+}
+
+/* Log de diagnóstico estilo Prompt do Windows 10 */
+.bios-log {
+    background: #0c0c0c;
+    border: 1px solid #333333;
+    border-radius: 0;
+    padding: 12px 14px;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: #cccccc;
+    line-height: 1.65;
+    max-height: 200px;
+    min-height: 120px;
+    overflow: auto;
+    white-space: pre-wrap;
+    margin-top: 12px;
+}
+
+/* Rodapé com botões estilo Windows 10 */
+.bios-foot {
+    flex-shrink: 0;
+    background: #1f1f1f;
+    border-top: 1px solid #2b2b2b;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bios-shell .w10-btn {
+    border: 2px solid transparent;
+    border-radius: 0;
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: 400;
+    font-family: inherit;
+    cursor: pointer;
+    color: #ffffff;
+    background: #333333;
+    transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.bios-shell .w10-btn:hover {
+    background: #404040;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.bios-shell .w10-btn:active {
+    background: #4d4d4d;
+}
+
+.bios-shell .w10-btn-primary {
+    background: var(--w10-accent);
+    font-weight: 600;
+}
+
+.bios-shell .w10-btn-primary:hover {
+    background: var(--w10-accent-hover);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.bios-shell .w10-btn-primary:active {
+    background: var(--w10-accent-active);
+}
+
+.bios-hint {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--w10-text-dim);
+}
+
+@media (max-width: 760px) {
+    .bios-grid {
+        grid-template-columns: 1fr;
+    }
+    .bios-sidebar {
+        border-right: none;
+        border-bottom: 1px solid #2b2b2b;
+    }
+    .bios-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 4px 8px;
+    }
+    .bios-nav button {
+        width: auto;
+        padding: 8px 12px;
+    }
+    .bios-nav button::before {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        width: auto;
+        height: 2px;
+    }
+    .bios-version {
+        display: none;
+    }
+    .bios-body {
+        padding: 18px 20px;
+    }
+    .bios-form {
+        grid-template-columns: 1fr;
+    }
+    .bios-hint {
+        width: 100%;
+        margin-left: 0;
+    }
 }

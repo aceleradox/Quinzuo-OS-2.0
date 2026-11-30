@@ -18,20 +18,25 @@ export function initContextMenu() {
         let html = '';
 
         if (fileItem) {
-            const id = Number(fileItem.dataset.id);
-            const f = state.files.find((file) => file.id === id);
-            const isQnz = f && (f.name.toLowerCase().endsWith('.qnz') || f.type === 'application/x-qnz');
+            const appId = fileItem.dataset.appId;
+            if (appId) {
+                html += `<div class="ctx-item" data-open-app="${appId}"><span>👁️</span> Abrir</div>`;
+            } else {
+                const id = Number(fileItem.dataset.id);
+                const f = state.files.find((file) => file.id === id);
+                const isQnz = f && (f.name.toLowerCase().endsWith('.qnz') || f.type === 'application/x-qnz');
 
-            html += item('Abrir', 'open', id, '👁️');
-            if (f && (f.type.includes('html') || f.name.endsWith('.html') || f.type.includes('javascript') || isQnz)) {
-                html += item(isQnz ? 'Designer .QNZ' : 'Editar código', 'edit', id, '⚡');
+                html += item('Abrir', 'open', id, '👁️');
+                if (f && (f.type.includes('html') || f.name.endsWith('.html') || f.type.includes('javascript') || isQnz)) {
+                    html += item(isQnz ? 'Designer .QNZ' : 'Editar código', 'edit', id, '⚡');
+                }
+                if (isQnz) {
+                    html += item('Instalar no Dock', 'dock', id, '⚓');
+                }
+                html += separator();
+                html += item('Renomear', 'rename', id, '✏️');
+                html += `<div class="ctx-item text-red-400 hover:!bg-red-500 hover:!text-white" data-action="trash" data-id="${id}"><span>🗑️</span> Enviar para Lixeira</div>`;
             }
-            if (isQnz) {
-                html += item('Instalar no Dock', 'dock', id, '⚓');
-            }
-            html += separator();
-            html += item('Renomear', 'rename', id, '✏️');
-            html += `<div class="ctx-item text-red-400 hover:!bg-red-500 hover:!text-white" data-action="trash" data-id="${id}"><span>🗑️</span> Enviar para Lixeira</div>`;
         } else {
             html += item('Atualizar arquivos', 'refresh', 0, '🔄');
             html += separator();
@@ -43,6 +48,15 @@ export function initContextMenu() {
         }
 
         menu.innerHTML = html;
+        menu.querySelectorAll('[data-open-app]').forEach((node) => {
+            node.onclick = (ev) => {
+                ev.stopPropagation();
+                HQAudio.uiClick();
+                openApp(node.dataset.openApp);
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+            };
+        });
         menu.querySelectorAll('[data-action]').forEach((node) => {
             node.onclick = (ev) => {
                 ev.stopPropagation();

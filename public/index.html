@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quinzuo OS Static 5.8</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🧠</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="/img/quinzuo-logo.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/desktop.css">
@@ -79,32 +79,46 @@
         </div>
     </div>
 
-    <!-- Boot animation -->
+    <!-- Boot animation (Windows 10 style) -->
     <div id="bootScreen" class="qz-overlay hidden flex-col">
-        <div class="cortex-pulse flex items-center justify-center text-3xl mb-4" id="bootIcon">🧠</div>
-        <h1 class="font-extrabold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400 mb-1" id="bootTitle">QUINZUO OS</h1>
-        <div class="text-cyan-400 font-mono tracking-wider mb-6" id="bootSubtitle">CAPACIDADE COGNITIVA 5.8 · NÚCLEO CÓRTEX PRÉ-FRONTAL</div>
-        <div class="w-80 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mb-5"><div id="bootBar" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 w-0 transition-all duration-300"></div></div>
+        <div class="w10-boot-center">
+            <div class="w10-boot-logo" aria-hidden="true">
+                <img src="/img/quinzuo-logo.svg" alt="Quinzuo OS" width="112" height="112">
+            </div>
 
-        <div id="bootPhraseBox">
-            <div id="bootLog">Sincronizando sinapses...</div>
-            <div id="bootPhraseCount">frase 01 / 12 · carregando córtex</div>
+            <div class="w10-boot-brand">
+                <span id="bootIcon" class="w10-boot-emoji" aria-hidden="true">🧠</span>
+                <h1 id="bootTitle">QUINZUO OS</h1>
+            </div>
+            <div id="bootSubtitle">CAPACIDADE COGNITIVA 5.8 · NÚCLEO CÓRTEX PRÉ-FRONTAL</div>
+
+            <div class="w10-spinner" aria-label="Carregando">
+                <span class="w10-dot"></span>
+                <span class="w10-dot"></span>
+                <span class="w10-dot"></span>
+                <span class="w10-dot"></span>
+                <span class="w10-dot"></span>
+            </div>
+
+            <div id="bootPhraseBox">
+                <div id="bootLog">Sincronizando sinapses...</div>
+                <div id="bootPhraseCount">frase 01 / 12 · carregando córtex</div>
+            </div>
+
+            <div class="w10-boot-progress">
+                <div id="bootBar" class="w10-boot-progress-fill"></div>
+            </div>
         </div>
+
         <div id="bootSubLog" class="qz-mono">[BIOS] aguardando sincronização neural...</div>
     </div>
 
     <!-- Desktop -->
     <div id="desktop" class="hidden">
         <div id="neoFetchWidget" class="absolute top-10 right-10 text-slate-300 font-mono text-[11px] pointer-events-none drop-shadow-2xl bg-black/60 p-5 rounded-lg backdrop-blur-md border border-slate-700/50 flex gap-5 z-[5] hidden transition-colors duration-1000">
-            <pre id="neoLogo" class="text-cyan-400 font-bold leading-tight transition-colors duration-1000">
-       /\
-      /  \
-     /\   \
-    /      \
-   /   ,,   \
-  /   |  |   \
- /_-''    ''-_\
-            </pre>
+            <div id="neoLogo" class="flex items-center justify-center shrink-0">
+                <img src="/img/quinzuo-logo.svg" alt="Quinzuo OS" class="w-28 h-28 object-contain drop-shadow-[0_0_16px_rgba(0,194,232,0.35)]">
+            </div>
             <div class="flex flex-col gap-0.5 min-w-[280px]">
                 <div id="neoUser" class="mb-1">quinzuo<span class="text-slate-400">@</span>os <span class="text-cyan-400 font-bold">(USER)</span></div>
                 <div class="text-slate-500">--------------------------------</div>
@@ -124,30 +138,83 @@
         <div id="desktopFilesGrid"></div>
     </div>
 
-    <div id="topBar" class="hidden">
-        <div class="top-btn text-violet-400 font-bold flex items-center gap-1.5" id="btnStart">⚡ QUINZUO STATIC</div>
-        <div class="top-btn" id="btnCortex">🧠 Córtex</div>
-        <div class="top-btn" id="btnVhd">💾 Partições</div>
-        <div class="top-btn" id="btnBios">🔧 BelaNovaEFI</div>
-        <div class="top-btn" id="btnWindows">🪟 Janelas</div>
-        <div class="top-btn" id="btnConfig">⚙️ Configuração</div>
-        <div class="ml-auto flex items-center gap-4 text-xs font-mono"><div id="topClock" class="font-bold text-slate-200">--:--:--</div></div>
+    <!-- Barra de tarefas estilo Windows 10 (inferior) -->
+    <div id="topBar" class="hidden" role="toolbar" aria-label="Barra de tarefas">
+        <button type="button" class="w10-start-btn" id="btnStart" title="Iniciar (Quinzuo OS)" aria-label="Iniciar">
+            <img src="/img/quinzuo-logo.svg" alt="" class="w10-start-logo" width="24" height="24">
+        </button>
+
+        <div class="w10-taskbar-search" id="taskbarSearchWrap">
+            <svg class="w10-search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.8"/>
+                <path d="M10.8 10.8 14.5 14.5"/>
+            </svg>
+            <input id="taskbarSearch" type="text" placeholder="Digite aqui para pesquisar" autocomplete="off">
+        </div>
+
+        <div class="w10-taskbar-pinned">
+            <button type="button" class="top-btn w10-task-btn" id="btnCortex" title="Painel Córtex">🧠</button>
+            <button type="button" class="top-btn w10-task-btn" id="btnVhd" title="Explorador de Partições (VHD)">💾</button>
+            <button type="button" class="top-btn w10-task-btn" id="btnBios" title="BelaNovaEFI">🔧</button>
+            <button type="button" class="top-btn w10-task-btn" id="btnConfig" title="Configurações">⚙️</button>
+            <button type="button" class="top-btn w10-task-btn" id="btnWindows" title="Visão de Tarefas / Janelas">🪟</button>
+        </div>
+
+        <div class="w10-taskbar-sep" aria-hidden="true"></div>
+
+        <div id="dockRunning" class="w10-taskbar-apps"></div>
+
+        <div class="w10-tray">
+            <span class="w10-tray-icon" title="Conexão Neural Online" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12.5h12M4.5 9.5a5 5 0 0 1 7 0M6.8 11.5a1.8 1.8 0 0 1 2.4 0M2.2 7.2a8.2 8.2 0 0 1 11.6 0"/></svg>
+            </span>
+            <span class="w10-tray-icon" title="HQAudio Ativo" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 6.2H5l3.5-3v9.6L5 9.8H2.5V6.2Z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4"/></svg>
+            </span>
+            <div class="w10-tray-clock" title="Data e hora">
+                <div id="topClock">--:--</div>
+                <div id="topDate">--/--/----</div>
+            </div>
+            <button type="button" class="w10-show-desktop" id="btnShowDesktop" title="Mostrar área de trabalho" aria-label="Mostrar área de trabalho"></button>
+        </div>
     </div>
 
-    <!-- Menu iniciar centralizado (estilo Deepin/Linux) -->
+    <!-- Menu Iniciar estilo Windows 10 -->
     <div id="startMenu" class="start-overlay hidden">
         <div class="start-backdrop" data-start-close></div>
-        <div class="start-panel" role="dialog" aria-label="Menu iniciar Quinzuo OS">
-            <div class="start-header">
-                <div class="start-brand"><span>⚡</span> QUINZUO OS <small>Centro de aplicações · córtex 5.8</small></div>
-                <button id="btnStartClose" class="start-close" title="Fechar menu (Esc)">✕</button>
+        <div class="start-panel" role="dialog" aria-label="Menu Iniciar Quinzuo OS">
+            <div class="w10-start-rail">
+                <button type="button" class="w10-rail-btn" id="btnStartClose" title="Fechar Menu Iniciar (Esc)">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+                </button>
+                <div class="w10-rail-spacer"></div>
+                <button type="button" class="w10-rail-btn" id="startRailUser" title="Usuário: quinzuo@os">
+                    <span class="w10-rail-avatar">Q</span>
+                </button>
+                <button type="button" class="w10-rail-btn" id="startRailFiles" title="Explorador de Partições (VHD)">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 3.5h4.5l1.5 1.8h7v7.2h-13V3.5Z"/></svg>
+                </button>
+                <button type="button" class="w10-rail-btn" id="startRailConfig" title="Configurações">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>
+                </button>
+                <button type="button" class="w10-rail-btn" id="startRailBios" title="BelaNovaEFI (BIOS)">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8v5.2M4.4 3.7a5.4 5.4 0 1 0 7.2 0"/></svg>
+                </button>
             </div>
-            <div class="start-search">
-                <span>🔎</span>
-                <input id="startSearch" type="text" placeholder="Buscar aplicativo..." autocomplete="off">
+
+            <div class="w10-start-apps-col">
+                <div class="start-search">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#a6a6a6" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8 14.5 14.5"/></svg>
+                    <input id="startSearch" type="text" placeholder="Pesquisar aplicativos..." autocomplete="off">
+                </div>
+                <div id="startMenuList" class="start-list"></div>
+                <div class="start-footer">Quinzuo OS 5.8 · <span id="startWindowHint">0 janelas abertas</span></div>
             </div>
-            <div id="startMenuList" class="start-list"></div>
-            <div class="start-footer">15 anos de córtex pré-frontal · <span id="startWindowHint">0 janelas abertas</span> · ESC para fechar</div>
+
+            <div class="w10-start-tiles-col">
+                <div class="w10-tiles-heading">Produtividade e Sistema</div>
+                <div id="startTiles" class="w10-tiles-grid"></div>
+            </div>
         </div>
     </div>
 

@@ -29,6 +29,7 @@ export const APP_META = [
 
     { id: 'browser', name: 'Navegador / View', icon: '🌐', category: 'Utilidades', desc: 'Visualizador HTML e URLs', width: 800, height: 600 },
     { id: 'arcade', name: 'Quinzuo Arcade', icon: '🕹️', category: 'Utilidades', desc: 'Hub de jogos web', width: 900, height: 620 },
+    { id: 'minesweeper', name: 'Campo Minado', icon: '💣', category: 'Utilidades', desc: 'Clássico Campo Minado estilo Windows', width: 520, height: 540 },
     { id: 'personalizar', name: 'Personalizar OS', icon: '🖌️', category: 'Utilidades', desc: 'CSS e widgets do desktop', width: 820, height: 540 },
     { id: 'nettools', name: 'Quiznuo WHOIS / CURL', icon: '🌐', category: 'Utilidades', desc: 'Rede, DNS e requisições HTTP', width: 860, height: 600 }
 ];
