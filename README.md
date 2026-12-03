@@ -73,14 +73,27 @@ Threads:https://www.threads.com/@vulgo_acelerado
 
 ## Testes
 
+### Rodar todos os testes pela primeira vez
+
+Na raiz do projeto, execute estes comandos em ordem:
+
+```sh
+npm install
+npx playwright install chromium
+npm run check:all
+```
+
+O primeiro comando instala as dependências do projeto, incluindo o Playwright. O segundo baixa o Chromium usado nos testes, mesmo que você nunca tenha instalado esse navegador. Nas próximas execuções, basta rodar `npm run check:all`.
+
+### Rodar uma etapa por vez
+
 - `npm run check` verifica a estrutura e a sintaxe do projeto.
 - `npm test` testa a API com uma instância temporária do VHD.
-- `npm run test:e2e` testa os fluxos no navegador. Para preparar o Chromium, rode `npx playwright install chromium` uma vez.
-- `npm run check:all` roda as três verificações em sequência.
+- `npm run test:e2e` testa os fluxos no navegador.
 
 Os testes de API e de navegador usam bancos SQLite temporários para preservar o VHD do projeto.
 
-Para usar o Microsoft Edge instalado no Windows, defina `$env:QUINZUO_BROWSER_CHANNEL = 'msedge'` no PowerShell antes de rodar os testes de navegador.
+Se preferir usar o Microsoft Edge já instalado no Windows, pule o download do Chromium e execute `$env:QUINZUO_BROWSER_CHANNEL = 'msedge'` no PowerShell antes dos testes de navegador.
 
 ## 🤝 Contribuição
 
