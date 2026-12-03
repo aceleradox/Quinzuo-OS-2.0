@@ -1,5 +1,11 @@
 import { cogStats, emit, events, readLS, writeLS, applyTheme } from './state.js';
 
+const WALLPAPERS = {
+    nebula: 'radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 45%, #020617 90%)',
+    grid: 'linear-gradient(rgba(6,182,212,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.12) 1px, transparent 1px), radial-gradient(circle at 50% 40%, #0f172a, #020617)',
+    plain: '#0b1120'
+};
+
 export const DEFAULT_SETTINGS = Object.freeze({
     theme: 'valsa',
     bootDevice: 'vhd1',
@@ -23,6 +29,15 @@ let current = { ...DEFAULT_SETTINGS, ...(readLS('qz_settings', {}) || {}) };
 
 export function getSettings() {
     return { ...current };
+}
+
+function applyWallpaper(wallpaper) {
+    const name = Object.hasOwn(WALLPAPERS, wallpaper) ? wallpaper : 'nebula';
+    const desktop = document.getElementById('desktop');
+    if (!desktop) return;
+    desktop.style.setProperty('--desktop-bg', WALLPAPERS[name]);
+    desktop.classList.remove('qz-wall-nebula', 'qz-wall-grid', 'qz-wall-plain');
+    desktop.classList.add('qz-wall-' + name);
 }
 
 export function applySettings(patch = {}) {
@@ -70,6 +85,7 @@ export function applySettings(patch = {}) {
     }
 
     applyTheme();
+    applyWallpaper(current.wallpaper);
     emit(events.SETTINGS_CHANGED, getSettings());
     return getSettings();
 }

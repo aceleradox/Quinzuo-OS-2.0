@@ -23,6 +23,10 @@
     z-index: 0;
 }
 
+#desktop.qz-wall-grid {
+    background-size: 28px 28px, 28px 28px, cover;
+}
+
 body.theme-funk #desktop::before {
     opacity: 0.18;
 }

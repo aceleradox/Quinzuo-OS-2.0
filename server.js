@@ -11,8 +11,8 @@ const app = express();
 // Sandboxed iframes have a "null" origin: allow cross-origin calls to the API.
 app.use(cors());
 
-const PORT = process.env.PORT || 3000;
-const dbFile = path.join(__dirname, 'vhd.sqlite');
+const PORT = Number(process.env.PORT || 3000);
+const dbFile = process.env.QUINZUO_VHD_PATH || path.join(__dirname, 'vhd.sqlite');
 const FLOPS_DIR = path.join(__dirname, 'flops');
 
 const dbExists = fs.existsSync(dbFile);
@@ -20,6 +20,7 @@ const dbExists = fs.existsSync(dbFile);
 const db = new sqlite3.Database(dbFile, (err) => {
     if (err) {
         console.error("Erro ao conectar no VHD (SQLite):", err.message);
+        process.exitCode = 1;
     } else {
         console.log(dbExists ? "VHD existente montado." : "Novo VHD criado.");
 
@@ -46,6 +47,7 @@ const db = new sqlite3.Database(dbFile, (err) => {
             // Auto-correção para bases antigas (Lixeira, Partições e Conteúdo)
             db.run("ALTER TABLE files ADD COLUMN trashed BOOLEAN NOT NULL DEFAULT 0", () => {});
             db.run("ALTER TABLE files ADD COLUMN partition_id INTEGER NOT NULL DEFAULT 1", () => {});
+            db.wait(startServer);
         });
     }
 });
@@ -552,4 +554,8 @@ app.post('/api/terminal', (req, res) => {
     });
 });
 
-app.listen(PORT, () => console.log(`Quinzuo OS Static 5.8 rodando em http://localhost:${PORT}`));
+function startServer() {
+    const server = app.listen(PORT, process.env.QUINZUO_HOST, () => {
+        console.log(`Quinzuo OS Static 5.8 rodando em http://localhost:${server.address().port}`);
+    });
+}
