@@ -71,6 +71,17 @@ Instagram:https://www.instagram.com/vulgo_acelerado/
 Threads:https://www.threads.com/@vulgo_acelerado
 ````
 
+## Testes
+
+- `npm run check` verifica a estrutura e a sintaxe do projeto.
+- `npm test` testa a API com uma instância temporária do VHD.
+- `npm run test:e2e` testa os fluxos no navegador. Para preparar o Chromium, rode `npx playwright install chromium` uma vez.
+- `npm run check:all` roda as três verificações em sequência.
+
+Os testes de API e de navegador usam bancos SQLite temporários para preservar o VHD do projeto.
+
+Para usar o Microsoft Edge instalado no Windows, defina `$env:QUINZUO_BROWSER_CHANNEL = 'msedge'` no PowerShell antes de rodar os testes de navegador.
+
 ## 🤝 Contribuição
 
 Contribuições são bem-vindas! Sinta-se à vontade para abrir uma *issue* para relatar bugs ou enviar um *pull request* com melhorias.

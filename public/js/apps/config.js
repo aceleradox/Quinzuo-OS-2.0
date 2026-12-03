@@ -4,12 +4,6 @@ import { getSettings, saveSettings, resetSettings, DEFAULT_SETTINGS } from '../c
 import { HQAudio } from '../core/audio.js';
 import { openApp } from '../core/window-manager.js';
 
-const WALLPAPERS = {
-    nebula: 'radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 45%, #020617 90%)',
-    grid: 'linear-gradient(rgba(6,182,212,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.12) 1px, transparent 1px), radial-gradient(circle at 50% 40%, #0f172a, #020617)',
-    plain: '#0b1120'
-};
-
 defineApp('config', {
     render(containerId) {
         const el = document.getElementById(containerId);
@@ -105,20 +99,6 @@ defineApp('config', {
             $('cfg_status').textContent = `[${new Date().toLocaleTimeString('pt-BR')}] ${text}`;
         }
 
-        function applyWallpaper(wallpaper) {
-            const name = WALLPAPERS[wallpaper] ? wallpaper : 'nebula';
-            const bg = WALLPAPERS[name];
-            document.documentElement.style.setProperty('--desktop-bg', bg);
-            const desktop = document.getElementById('desktop');
-            if (desktop) {
-                desktop.classList.remove('qz-wall-nebula', 'qz-wall-grid', 'qz-wall-plain');
-                desktop.classList.add('qz-wall-' + name);
-                desktop.style.background = bg;
-                desktop.style.backgroundSize = name === 'grid' ? '28px 28px, 28px 28px, cover' : 'cover';
-                desktop.style.backgroundPosition = 'center';
-            }
-        }
-
         function syncForm(settings) {
             el.querySelectorAll('[data-cfg-key]').forEach((input) => {
                 const key = input.dataset.cfgKey;
@@ -145,7 +125,6 @@ defineApp('config', {
             HQAudio.uiClick();
             const patch = collect();
             await saveSettings(patch);
-            applyWallpaper(patch.wallpaper);
             $('cfg_cap').textContent = Number(cogStats.baseCap).toFixed(2);
             status('Configurações salvas no SQLite + localStorage e aplicadas ao sistema.');
         }
@@ -154,7 +133,6 @@ defineApp('config', {
             HQAudio.uiClick();
             await resetSettings();
             syncForm(DEFAULT_SETTINGS);
-            applyWallpaper(DEFAULT_SETTINGS.wallpaper);
             $('cfg_cap').textContent = Number(cogStats.baseCap).toFixed(2);
             status('Valores padrão restaurados e persistidos.');
         }
@@ -201,6 +179,5 @@ defineApp('config', {
         }
         document.addEventListener(events.SETTINGS_CHANGED, onSettingsChanged);
 
-        applyWallpaper(s.wallpaper);
     }
 });
