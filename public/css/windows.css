@@ -1,24 +1,23 @@
 #windowsContainer {
     position: fixed;
-    inset: 0 0 40px 0;
+    inset: 32px 0 0 0;
     z-index: 500;
     pointer-events: none;
 }
 
 .window {
     position: absolute;
-    background: #1a1a1a;
-    backdrop-filter: none;
-    border-radius: 0;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(25px);
+    border-radius: 12px;
     pointer-events: auto;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     min-width: 320px;
     min-height: 200px;
-    border: 1px solid #0078d7;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
-    transition: opacity 0.14s, transform 0.14s;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(148,163,184,0.2);
+    transition: opacity 0.18s, transform 0.18s;
     resize: both;
 }
 .window.minimized { display: none; }
@@ -28,58 +27,27 @@
     width: 100% !important;
     height: 100% !important;
     border-radius: 0;
-    border: none;
 }
-.window.inactive {
-    border-color: #3f3f3f;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    opacity: 0.96;
-}
-.window.closing { opacity: 0; transform: scale(0.97); }
+.window.inactive { box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 0 1px rgba(148,163,184,0.12); opacity: 0.85; }
+.window.closing { opacity: 0; transform: scale(0.96); }
 
 .window-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 0 0 10px; height: 32px; flex-shrink: 0;
-    background: #1f1f1f;
-    border-bottom: 1px solid #2e2e2e;
+    padding: 0 12px; height: 30px; flex-shrink: 0;
+    background: rgba(30, 41, 59, 0.9);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
     cursor: move;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 }
-.window.inactive .window-header {
-    background: #2b2b2b;
-}
-.window-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 400; color: #ffffff; pointer-events: none; overflow: hidden; white-space: nowrap; }
-.window-title span { font-size: 14px; }
-.window-title small { color: #9a9a9a; font-weight: 400; }
+.window-title { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: #f1f5f9; pointer-events: none; overflow: hidden; white-space: nowrap; }
+.window-title span { font-size: 15px; }
+.window-title small { color: #64748b; font-weight: 500; }
 
-/* Botões de janela estilo Windows 10 (Minimizar / Maximizar / Fechar) */
-.window-header .win-controls {
-    display: flex !important;
-    align-items: stretch;
-    height: 100%;
-    flex-shrink: 0;
-}
-.win-btn {
-    width: 44px;
-    height: 100%;
-    border-radius: 0;
-    cursor: pointer;
-    border: none;
-    padding: 0;
-    background: transparent;
-    color: #e5e5e5;
-    font-size: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.1s ease, color 0.1s ease;
-}
-.win-min::before { content: '\2014'; font-size: 10px; }
-.win-max::before { content: '\25A1'; font-size: 11px; }
-.win-close::before { content: '\2715'; font-size: 11px; }
-.win-min, .win-max, .win-close { background: transparent; }
-.win-min:hover, .win-max:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
-.win-close:hover { background: #e81123; color: #ffffff; }
+/* Botões antigos do cabeçalho ficam ocultos: o controle agora vive no window-dock */
+.window-header .win-controls { display: none !important; }
+.win-btn { width: 11px; height: 11px; border-radius: 50%; cursor: pointer; border: none; padding: 0; }
+.win-close { background: #ef4444; }
+.win-min { background: #facc15; }
+.win-max { background: #22c55e; }
 
 /* Dock dentro de cada janela */
 .window-dock {

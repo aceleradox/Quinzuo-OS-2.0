@@ -1,41 +1,16 @@
 import { state, cogStats, events, writeLS, emit } from './state.js';
-import { listByCategory, getApp } from './app-registry.js';
+import { listByCategory } from './app-registry.js';
 import { BackendFS } from './fs.js';
 import { HQAudio } from './audio.js';
-import { openApp, restoreWindow, focusWindow, minimizeWindow } from './window-manager.js';
+import { openApp, restoreWindow, focusWindow } from './window-manager.js';
 import { parseQnz } from './qnz.js';
 import { openFile } from './context-menu.js';
-import {
-    DESKTOP_GRID,
-    alignPositionsToGrid,
-    arrangePositionsToGrid,
-    snapPositionToGrid
-} from './desktop-grid.js';
+import { DESKTOP_GRID, arrangeInGrid, gridCapacity, resolveGridDrop } from './desktop-grid.js';
+import { getSettings, saveSettings } from './settings.js';
 
 let initialized = false;
 let pingTimer = null;
 let startApps = [];
-
-const DESKTOP_SHORTCUTS = [
-    { id: 'minesweeper', name: 'Campo Minado', icon: '💣' }
-];
-
-const START_TILES = [
-    { id: 'cortex', label: 'Painel Córtex', icon: '🧠', color: '#0078d7', wide: true },
-    { id: 'minesweeper', label: 'Campo Minado', icon: '💣', color: '#107c10' },
-    { id: 'terminal', label: 'Terminal', icon: '💻', color: '#2b2b2b' },
-    { id: 'floppy', label: 'Partições VHD', icon: '💾', color: '#0063b1' },
-    { id: 'notepad', label: 'Bloco de Notas', icon: '📝', color: '#0078d7' },
-    { id: 'browser', label: 'Navegador', icon: '🌐', color: '#008272' },
-    { id: 'word', label: 'Quinzuo Word', icon: '📄', color: '#2b579a' },
-    { id: 'excel', label: 'Quinzuo Excel', icon: '📊', color: '#217346' },
-    { id: 'pintaclima', label: 'Pinta Clima', icon: '🎨', color: '#5c2d91' },
-    { id: 'qnzbuilder', label: 'QNZ Builder', icon: '🏗️', color: '#d83b01', wide: true },
-    { id: 'arcade', label: 'Arcade', icon: '🕹️', color: '#005a9e' },
-    { id: 'config', label: 'Configurações', icon: '⚙️', color: '#464646' },
-    { id: 'bios', label: 'BelaNovaEFI', icon: '🔧', color: '#005a9e' },
-    { id: 'trash', label: 'Lixeira', icon: '🗑️', color: '#3b3b3b' }
-];
 
 export function initDesktop() {
     if (initialized) return;
@@ -44,7 +19,7 @@ export function initDesktop() {
     document.getElementById('desktop').classList.remove('hidden');
     document.getElementById('topBar').classList.remove('hidden');
     document.getElementById('windowsContainer').classList.remove('hidden');
-    // O dock flutuante antigo foi substituído pela Barra de Tarefas inferior estilo Windows 10.
+    // O dock de baixo foi removido: cada janela tem sua própria barra.
     const oldDock = document.getElementById('dockContainer');
     if (oldDock) oldDock.remove();
 
@@ -55,96 +30,37 @@ export function initDesktop() {
     document.getElementById('btnWindows').onclick = (e) => { e.stopPropagation(); HQAudio.uiClick(); toggleWindowList(); };
     document.getElementById('btnConfig').onclick = () => { HQAudio.uiClick(); openApp('config'); };
     document.getElementById('btnStartClose').onclick = closeStartMenu;
-
-    const railFiles = document.getElementById('startRailFiles');
-    const railConfig = document.getElementById('startRailConfig');
-    const railBios = document.getElementById('startRailBios');
-    const railUser = document.getElementById('startRailUser');
-    if (railFiles) railFiles.onclick = () => { HQAudio.uiClick(); openApp('floppy'); closeStartMenu(); };
-    if (railConfig) railConfig.onclick = () => { HQAudio.uiClick(); openApp('config'); closeStartMenu(); };
-    if (railBios) railBios.onclick = () => { HQAudio.uiClick(); openApp('bios'); closeStartMenu(); };
-    if (railUser) railUser.onclick = () => { HQAudio.uiClick(); openApp('cortex'); closeStartMenu(); };
-
-    const btnShowDesktop = document.getElementById('btnShowDesktop');
-    if (btnShowDesktop) {
-        btnShowDesktop.onclick = () => {
-            HQAudio.uiClick();
-            const hasVisible = state.windows.some((w) => !w.minimized);
-            state.windows.forEach((w) => {
-                if (hasVisible) minimizeWindow(w.id);
-                else restoreWindow(w.id);
-            });
-        };
-    }
-
     const backdrop = document.querySelector('#startMenu [data-start-close]');
     if (backdrop) backdrop.onclick = closeStartMenu;
-
     const search = document.getElementById('startSearch');
     if (search) search.oninput = () => renderStartMenu(search.value);
-
-    const taskbarSearch = document.getElementById('taskbarSearch');
-    if (taskbarSearch) {
-        taskbarSearch.onfocus = () => {
-            const menu = document.getElementById('startMenu');
-            if (menu && menu.classList.contains('hidden')) {
-                menu.classList.remove('hidden');
-                document.getElementById('btnStart')?.classList.add('active');
-                renderStartMenu(taskbarSearch.value);
-            }
-        };
-        taskbarSearch.oninput = () => {
-            const menu = document.getElementById('startMenu');
-            if (menu && menu.classList.contains('hidden')) {
-                menu.classList.remove('hidden');
-                document.getElementById('btnStart')?.classList.add('active');
-            }
-            if (search) search.value = taskbarSearch.value;
-            renderStartMenu(taskbarSearch.value);
-        };
-    }
-
     document.addEventListener('click', (e) => {
-        const winMenu = document.getElementById('windowListMenu');
-        if (winMenu && !winMenu.contains(e.target) && !e.target.closest('#btnWindows')) {
-            winMenu.classList.add('hidden');
-        }
-        if (!e.target.closest('.desktop-file')) {
-            document.querySelectorAll('.desktop-file.selected').forEach((el) => el.classList.remove('selected'));
+        if (!document.getElementById('windowListMenu').contains(e.target) && e.target.id !== 'btnWindows') {
+            document.getElementById('windowListMenu').classList.add('hidden');
         }
     });
-
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            closeStartMenu();
-            document.getElementById('windowListMenu')?.classList.add('hidden');
-        }
+        if (e.key === 'Escape') { closeStartMenu(); document.getElementById('windowListMenu').classList.add('hidden'); }
     });
 
     document.addEventListener(events.FS_CHANGED, () => renderDesktopFiles());
-    document.addEventListener(events.SETTINGS_CHANGED, () => updateCognitiveOverlay());
-    document.addEventListener(events.DESKTOP_ARRANGE, () => arrangeDesktopIconsToGrid());
+    document.addEventListener(events.SETTINGS_CHANGED, () => {
+        updateCognitiveOverlay();
+        renderDesktopFiles();
+    });
     document.addEventListener('qz:open-app', (e) => openApp(e.detail.appId));
-    window.addEventListener('resize', () => alignDesktopIconsToGrid());
 
     renderDesktopFiles();
     renderStartMenu();
-    renderStartTiles();
     updateCognitiveOverlay();
 
-    const updateClock = () => {
+    setInterval(() => {
         const now = new Date();
-        const clockEl = document.getElementById('topClock');
-        const dateEl = document.getElementById('topDate');
-        if (clockEl) clockEl.textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        if (dateEl) dateEl.textContent = now.toLocaleDateString('pt-BR');
-        const uptimeEl = document.getElementById('neoUptime');
-        if (uptimeEl) uptimeEl.textContent = `${Math.floor((Date.now() - state.startTime) / 60000)} mins`;
+        document.getElementById('topClock').textContent = now.toLocaleTimeString('pt-BR');
+        document.getElementById('neoUptime').textContent = `${Math.floor((Date.now() - state.startTime) / 60000)} mins`;
         const hint = document.getElementById('startWindowHint');
         if (hint) hint.textContent = `${state.windows.length} janela(s) aberta(s)`;
-    };
-    updateClock();
-    setInterval(updateClock, 1000);
+    }, 1000);
 
     pingTimer = setInterval(async () => {
         if (!state.booted) return;
@@ -165,30 +81,6 @@ export function initDesktop() {
                 } catch (_) {}
             });
         }
-    });
-}
-
-function renderStartTiles() {
-    const grid = document.getElementById('startTiles');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    START_TILES.forEach((tile) => {
-        const app = getApp(tile.id);
-        if (!app) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `w10-tile${tile.wide ? ' wide' : ''}`;
-        btn.style.background = tile.color;
-        btn.innerHTML = `
-            <span class="w10-tile-icon">${escapeHtml(tile.icon || app.icon || '📦')}</span>
-            <span class="w10-tile-label">${escapeHtml(tile.label || app.name)}</span>`;
-        btn.onclick = () => {
-            HQAudio.uiClick();
-            openApp(tile.id);
-            closeStartMenu();
-        };
-        grid.appendChild(btn);
     });
 }
 
@@ -215,7 +107,7 @@ export function renderStartMenu(filter = '') {
         matches.forEach((app) => {
             const row = document.createElement('div');
             row.className = 'start-item';
-            row.innerHTML = `<span class="start-icon">${escapeHtml(app.icon || '📦')}</span><span class="start-name-wrap"><span>${escapeHtml(app.name)}</span><small class="start-desc">${escapeHtml(app.desc || '')}</small></span>`;
+            row.innerHTML = `<span class="start-icon">${escapeHtml(app.icon || '📦')}</span><span>${escapeHtml(app.name)}<small class="start-desc">${escapeHtml(app.desc || '')}</small></span>`;
             row.onclick = () => {
                 HQAudio.uiClick();
                 openApp(app.id);
@@ -238,23 +130,16 @@ export function toggleStartMenu() {
     const menu = document.getElementById('startMenu');
     const show = menu.classList.contains('hidden');
     menu.classList.toggle('hidden', !show);
-    document.getElementById('btnStart')?.classList.toggle('active', show);
     if (show) {
         renderStartMenu();
         const search = document.getElementById('startSearch');
         if (search) { search.value = ''; setTimeout(() => search.focus(), 30); }
-    } else {
-        const taskbarSearch = document.getElementById('taskbarSearch');
-        if (taskbarSearch) taskbarSearch.value = '';
     }
 }
 
 export function closeStartMenu() {
     const menu = document.getElementById('startMenu');
     if (menu) menu.classList.add('hidden');
-    document.getElementById('btnStart')?.classList.remove('active');
-    const taskbarSearch = document.getElementById('taskbarSearch');
-    if (taskbarSearch && document.activeElement !== taskbarSearch) taskbarSearch.value = '';
 }
 
 export function toggleWindowList() {
@@ -286,45 +171,33 @@ function renderWindowList() {
     });
 }
 
-function getGridBounds(grid) {
-    const rect = grid ? grid.getBoundingClientRect() : null;
-    return {
-        width: rect && rect.width > 0 ? rect.width : window.innerWidth,
-        height: rect && rect.height > 0 ? rect.height : Math.max(0, window.innerHeight - 40)
-    };
+function desktopCols(gridEl) {
+    const rect = gridEl.getBoundingClientRect();
+    return gridCapacity(rect.width || window.innerWidth, rect.height || (window.innerHeight - 44), DESKTOP_GRID).cols;
 }
 
-function getDesktopItemKeys() {
-    return [
-        ...DESKTOP_SHORTCUTS.map((sc) => `app:${sc.id}`),
-        ...state.files.map((f) => String(f.id))
-    ];
+export function isDesktopGridEnabled() {
+    return !!getSettings().desktopGrid;
 }
 
-export function alignDesktopIconsToGrid() {
-    const grid = document.getElementById('desktopFilesGrid');
-    if (!grid) return;
-    const bounds = getGridBounds(grid);
-    const activeKeys = getDesktopItemKeys();
-    const { positions, changed } = alignPositionsToGrid(activeKeys, state.iconPositions, bounds);
-    if (changed) {
-        state.iconPositions = positions;
-        writeLS('quinzuoIconPos', state.iconPositions);
-        renderDesktopFiles();
-    }
+export function arrangeDesktopIcons() {
+    const gridEl = document.getElementById('desktopFilesGrid');
+    const ids = state.files.map((f) => String(f.id));
+    const cols = gridEl ? desktopCols(gridEl) : 8;
+    state.iconPositions = arrangeInGrid(ids, state.iconPositions, { cols, grid: DESKTOP_GRID });
+    writeLS('quinzuoIconPos', state.iconPositions);
+    renderDesktopFiles();
 }
 
-export function arrangeDesktopIconsToGrid() {
-    const grid = document.getElementById('desktopFilesGrid');
-    if (!grid) return;
-    const bounds = getGridBounds(grid);
-    const activeKeys = getDesktopItemKeys();
-    const { positions, changed } = arrangePositionsToGrid(activeKeys, state.iconPositions, bounds);
-    if (changed) {
-        state.iconPositions = positions;
-        writeLS('quinzuoIconPos', state.iconPositions);
-        renderDesktopFiles();
-    }
+export async function setDesktopGridEnabled(enabled) {
+    const next = !!enabled;
+    await saveSettings({ desktopGrid: next });
+    if (next) arrangeDesktopIcons();
+    else renderDesktopFiles();
+}
+
+export async function toggleDesktopGrid() {
+    await setDesktopGridEnabled(!isDesktopGridEnabled());
 }
 
 export function renderDesktopFiles() {
@@ -332,130 +205,37 @@ export function renderDesktopFiles() {
     if (!grid) return;
     grid.innerHTML = '';
 
-    const bounds = getGridBounds(grid);
-    grid.classList.add('grid-aligned');
-    grid.dataset.alignGrid = 'true';
+    const gridEnabled = isDesktopGridEnabled();
+    grid.classList.toggle('grid-enabled', gridEnabled);
 
-    const activeKeys = getDesktopItemKeys();
-    const { positions, changed } = alignPositionsToGrid(activeKeys, state.iconPositions, bounds);
-    if (changed) {
-        state.iconPositions = positions;
+    const ids = state.files.map((f) => String(f.id));
+    const cols = desktopCols(grid);
+
+    if (gridEnabled) {
+        // Alinha automaticamente à grade e remove sobreposição.
+        state.iconPositions = arrangeInGrid(ids, state.iconPositions, { cols, grid: DESKTOP_GRID });
         writeLS('quinzuoIconPos', state.iconPositions);
     }
 
-    const bindDesktopItem = (item, rawPosKey, onOpen) => {
-        const posKey = String(rawPosKey);
-        item.onclick = (e) => {
-            e.stopPropagation();
-            document.querySelectorAll('.desktop-file.selected').forEach((el) => el.classList.remove('selected'));
-            item.classList.add('selected');
-        };
-        item.ondblclick = () => onOpen();
-        item.onmousedown = (e) => {
-            if (e.button !== 0) return;
-            document.querySelectorAll('.desktop-file.selected').forEach((el) => el.classList.remove('selected'));
-            item.classList.add('selected', 'dragging');
-            const rect = grid.getBoundingClientRect();
-            const itemRect = item.getBoundingClientRect();
-            const shiftX = e.clientX - itemRect.left;
-            const shiftY = e.clientY - itemRect.top;
-            const startX = e.clientX;
-            const startY = e.clientY;
-            let currentLeft = parseFloat(item.style.left) || 0;
-            let currentTop = parseFloat(item.style.top) || 0;
-            let moved = false;
-            let previewEl = null;
-
-            const updatePreview = (pos) => {
-                if (!previewEl) {
-                    previewEl = document.createElement('div');
-                    previewEl.className = 'desktop-grid-preview';
-                    grid.appendChild(previewEl);
-                }
-                previewEl.style.left = `${pos.left}px`;
-                previewEl.style.top = `${pos.top}px`;
-            };
-
-            const move = (ev) => {
-                if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 3) return;
-                moved = true;
-                let left = ev.clientX - shiftX - rect.left;
-                let top = ev.clientY - shiftY - rect.top;
-                left = Math.max(0, Math.min(left, Math.max(0, rect.width - DESKTOP_GRID.iconWidth)));
-                top = Math.max(0, Math.min(top, Math.max(0, rect.height - DESKTOP_GRID.iconHeight)));
-                currentLeft = left;
-                currentTop = top;
-                item.style.left = `${left}px`;
-                item.style.top = `${top}px`;
-
-                const snapped = snapPositionToGrid(
-                    posKey,
-                    { left, top },
-                    getDesktopItemKeys(),
-                    state.iconPositions,
-                    getGridBounds(grid)
-                );
-                updatePreview(snapped);
-            };
-            const up = () => {
-                document.removeEventListener('mousemove', move);
-                document.removeEventListener('mouseup', up);
-                item.classList.remove('dragging');
-                if (previewEl) {
-                    previewEl.remove();
-                    previewEl = null;
-                }
-                if (!moved) return;
-
-                const snapped = snapPositionToGrid(
-                    posKey,
-                    { left: currentLeft, top: currentTop },
-                    getDesktopItemKeys(),
-                    state.iconPositions,
-                    getGridBounds(grid)
-                );
-                item.style.left = `${snapped.left}px`;
-                item.style.top = `${snapped.top}px`;
-                state.iconPositions[posKey] = snapped;
-                writeLS('quinzuoIconPos', state.iconPositions);
-            };
-            document.addEventListener('mousemove', move);
-            document.addEventListener('mouseup', up);
-        };
-        item.ondragstart = () => false;
-    };
-
-    // Atalhos padrão do sistema na área de trabalho (sempre disponíveis ao iniciar)
-    DESKTOP_SHORTCUTS.forEach((sc) => {
-        const posKey = `app:${sc.id}`;
+    state.files.forEach((f, index) => {
         const item = document.createElement('div');
-        item.className = 'desktop-file flex flex-col items-center gap-1 z-10';
-        item.dataset.appId = sc.id;
-        item.dataset.name = sc.name;
-
-        item.style.left = `${state.iconPositions[posKey].left}px`;
-        item.style.top = `${state.iconPositions[posKey].top}px`;
-
-        item.innerHTML = `
-            <span class="desktop-file-icon">${sc.icon}</span>
-            <span class="desktop-file-label">${escapeHtml(sc.name)}</span>`;
-
-        bindDesktopItem(item, posKey, () => {
-            HQAudio.uiClick();
-            openApp(sc.id);
-        });
-        grid.appendChild(item);
-    });
-
-    state.files.forEach((f) => {
-        const posKey = String(f.id);
-        const item = document.createElement('div');
-        item.className = 'desktop-file flex flex-col items-center gap-1 z-10';
+        item.className = 'desktop-file w-24 flex flex-col items-center gap-1 hover:bg-white/10 p-2 rounded border border-transparent hover:border-white/20 z-10';
         item.dataset.id = f.id;
         item.dataset.name = f.name;
 
-        item.style.left = `${state.iconPositions[posKey].left}px`;
-        item.style.top = `${state.iconPositions[posKey].top}px`;
+        if (!state.iconPositions[f.id]) {
+            if (gridEnabled) {
+                const arranged = arrangeInGrid([String(f.id)], state.iconPositions, { cols, grid: DESKTOP_GRID });
+                state.iconPositions[f.id] = arranged[String(f.id)];
+            } else {
+                const col = index % Math.max(1, cols);
+                const row = Math.floor(index / Math.max(1, cols));
+                state.iconPositions[f.id] = { left: 20 + col * 100, top: 20 + row * 110 };
+            }
+            writeLS('quinzuoIconPos', state.iconPositions);
+        }
+        item.style.left = `${state.iconPositions[f.id].left}px`;
+        item.style.top = `${state.iconPositions[f.id].top}px`;
 
         let icon = '📄';
         let label = f.name;
@@ -472,10 +252,60 @@ export function renderDesktopFiles() {
         else if (f.type.includes('html')) icon = '⚡';
 
         item.innerHTML = `
-            <span class="desktop-file-icon">${icon}</span>
-            <span class="desktop-file-label">${escapeHtml(label)}</span>`;
+            <span class="text-4xl shadow-black drop-shadow-lg pointer-events-none">${icon}</span>
+            <span class="text-[11px] text-center font-bold text-white shadow-black drop-shadow-md break-words w-full line-clamp-2 pointer-events-none">${escapeHtml(label)}</span>`;
 
-        bindDesktopItem(item, posKey, () => openFile(f));
+        item.ondblclick = () => openFile(f);
+        item.onmousedown = (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            item.classList.add('dragging');
+            const rect = grid.getBoundingClientRect();
+            const shiftX = e.clientX - item.getBoundingClientRect().left;
+            const shiftY = e.clientY - item.getBoundingClientRect().top;
+
+            const move = (ev) => {
+                let left = ev.clientX - shiftX - rect.left;
+                let top = ev.clientY - shiftY - rect.top;
+                const snap = isDesktopGridEnabled() || cogStats.impulsosRegulados;
+                if (snap) {
+                    left = Math.max(0, Math.min(left, rect.width - 96));
+                    top = Math.max(0, Math.min(top, rect.height - 96));
+                }
+                item.style.left = `${left}px`;
+                item.style.top = `${top}px`;
+            };
+            const up = () => {
+                document.removeEventListener('mousemove', move);
+                document.removeEventListener('mouseup', up);
+                item.classList.remove('dragging');
+
+                let left = parseInt(item.style.left) || 0;
+                let top = parseInt(item.style.top) || 0;
+
+                if (isDesktopGridEnabled()) {
+                    const resolved = resolveGridDrop({
+                        id: String(f.id),
+                        left,
+                        top,
+                        ids,
+                        positions: state.iconPositions,
+                        cols: desktopCols(grid),
+                        grid: DESKTOP_GRID
+                    });
+                    left = resolved.left;
+                    top = resolved.top;
+                    item.style.left = `${left}px`;
+                    item.style.top = `${top}px`;
+                }
+
+                state.iconPositions[f.id] = { left, top };
+                writeLS('quinzuoIconPos', state.iconPositions);
+            };
+            document.addEventListener('mousemove', move);
+            document.addEventListener('mouseup', up);
+        };
+        item.ondragstart = () => false;
         grid.appendChild(item);
     });
 }
@@ -499,11 +329,7 @@ export function updateCognitiveOverlay() {
             : 'quinzuo<span class="text-slate-400">@</span>os <span class="text-cyan-400 font-bold">(USER)</span>';
     }
     const logo = document.getElementById('neoLogo');
-    if (logo) {
-        logo.className = cogStats.isFunk
-            ? 'flex items-center justify-center shrink-0 text-pink-500 transition-all duration-1000'
-            : 'flex items-center justify-center shrink-0 text-cyan-400 transition-all duration-1000';
-    }
+    if (logo) logo.className = cogStats.isFunk ? 'text-pink-500 font-bold leading-tight transition-colors duration-1000' : 'text-cyan-400 font-bold leading-tight transition-colors duration-1000';
     document.querySelectorAll('.neo-label').forEach((el) => {
         el.classList.toggle('text-green-400', cogStats.isFunk);
         el.classList.toggle('text-cyan-400', !cogStats.isFunk);

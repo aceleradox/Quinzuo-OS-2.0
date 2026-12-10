@@ -1,0 +1,13 @@
+{
+  "format": "qnz",
+  "version": 1,
+  "title": "Clique Quinzuo",
+  "name": "clique-quinzuo.qnz",
+  "icon": "🎯",
+  "description": "Clique no alvo antes do tempo acabar",
+  "theme": { "primary": "#f472b6", "cyan": "#22d3ee", "background": "#1f1137", "dockStyle": "glass" },
+  "window": { "width": 520, "height": 480, "resizable": true },
+  "html": "<div class='wrap'><h2>🎯 Clique Quinzuo</h2><div class='row'><button id='start'>Começar</button><span id='info'>30s</span></div><div id='arena'><button id='target'>💗</button></div><div id='score'>Pontos: 0</div></div>",
+  "css": "body{margin:0;background:#1f1137;color:#fce7f3;font-family:sans-serif} .wrap{padding:14px;text-align:center} #arena{position:relative;height:300px;background:#2a124a;border:2px solid #f472b6;border-radius:12px;overflow:hidden;margin:10px 0} #target{position:absolute;font-size:28px;background:transparent;border:none;cursor:pointer;left:40%;top:40%} button#start{background:#f472b6;color:#1f1137;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer} .row{display:flex;gap:10px;justify-content:center;align-items:center}",
+  "js": "const target=document.getElementById('target'),arena=document.getElementById('arena'),info=document.getElementById('info'),scoreEl=document.getElementById('score');let score=0,time=30,timer=null,run=false;function move(){const r=arena.getBoundingClientRect();target.style.left=Math.random()*(r.width-50)+'px';target.style.top=Math.random()*(r.height-50)+'px';}function end(){run=false;clearInterval(timer);timer=null;info.textContent='Fim!';target.disabled=true;}document.getElementById('start').onclick=()=>{score=0;time=30;run=true;target.disabled=false;scoreEl.textContent='Pontos: 0';info.textContent='30s';move();clearInterval(timer);timer=setInterval(()=>{time--;info.textContent=time+'s';if(time<=0)end();},1000);};target.onclick=()=>{if(!run)return;score++;scoreEl.textContent='Pontos: '+score;move();};move();"
+}

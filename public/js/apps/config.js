@@ -4,6 +4,81 @@ import { getSettings, saveSettings, resetSettings, DEFAULT_SETTINGS } from '../c
 import { HQAudio } from '../core/audio.js';
 import { openApp } from '../core/window-manager.js';
 
+const WALLPAPER_SVGS = {
+    valsa: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a124a"/><stop offset="45%" stop-color="#120a2a"/><stop offset="100%" stop-color="#05030f"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="45%"><stop offset="0%" stop-color="#c084fc" stop-opacity="0.35"/><stop offset="100%" stop-color="#c084fc" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="800" cy="420" rx="560" ry="280" fill="url(#glow)"/>
+  <g fill="none" stroke="#d8b4fe" stroke-width="2" opacity="0.35">
+    <path d="M320 700 C500 560, 680 560, 800 450 C920 560, 1100 560, 1280 700" />
+    <path d="M420 700 C560 600, 690 600, 800 520 C910 600, 1040 600, 1180 700" />
+    <path d="M260 760 C470 590, 700 620, 800 500 C900 620, 1130 590, 1340 760" />
+  </g>
+  <g opacity="0.55" filter="url(#soft)">
+    <path d="M790 250c-28-44-95-44-123 2-27 44 3 103 123 178 120-75 150-134 123-178-28-46-95-46-123-2z" fill="#f9a8d4"/>
+    <path d="M800 300c-16-25-54-25-70 1-15 25 2 58 70 101 68-43 85-76 70-101-16-26-54-26-70-1z" fill="#fde68a" opacity="0.8"/>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="800" y="620" font-size="118" fill="#f5d0fe" letter-spacing="10">QUINZUO</text>
+    <text x="800" y="675" font-size="34" fill="#c4b5fd" letter-spacing="16">MODO VALSA</text>
+  </g>
+  <g fill="#fbcfe8" opacity="0.55">
+    <circle cx="180" cy="170" r="3"/><circle cx="1380" cy="210" r="2.5"/><circle cx="260" cy="760" r="2"/><circle cx="1450" cy="720" r="3"/>
+    <circle cx="1120" cy="150" r="2"/><circle cx="520" cy="180" r="2.5"/>
+  </g>
+</svg>`)}`,
+    funk: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090014"/><stop offset="55%" stop-color="#12001f"/><stop offset="100%" stop-color="#030008"/></linearGradient>
+    <filter id="neon"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="neon2"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect x="0" y="690" width="1600" height="210" fill="#050008"/>
+  <g stroke="#2a0a3a" stroke-width="2">
+    <path d="M0 760 L1600 760"/><path d="M0 810 L1600 810"/><path d="M0 870 L1600 870"/>
+    <path d="M800 690 L200 900"/><path d="M800 690 L500 900"/><path d="M800 690 L800 900"/><path d="M800 690 L1100 900"/><path d="M800 690 L1400 900"/>
+  </g>
+  <g filter="url(#neon2)" fill="none" stroke-width="5">
+    <rect x="430" y="330" rx="18" width="740" height="250" stroke="#22d3ee"/>
+    <rect x="390" y="520" rx="12" width="820" height="120" stroke="#f472b6"/>
+  </g>
+  <g filter="url(#neon)" fill="none" stroke-width="3">
+    <circle cx="520" cy="645" r="58" stroke="#22d3ee"/><circle cx="520" cy="645" r="28" stroke="#a78bfa"/>
+    <circle cx="1080" cy="645" r="58" stroke="#22d3ee"/><circle cx="1080" cy="645" r="28" stroke="#a78bfa"/>
+    <rect x="470" y="360" width="120" height="120" rx="8" stroke="#a78bfa"/>
+    <rect x="620" y="360" width="120" height="120" rx="8" stroke="#f472b6"/>
+    <rect x="770" y="360" width="120" height="120" rx="8" stroke="#22d3ee"/>
+    <rect x="920" y="360" width="120" height="120" rx="8" stroke="#a78bfa"/>
+    <rect x="1070" y="300" width="70" height="220" rx="8" stroke="#f472b6"/>
+    <line x1="1105" y1="300" x2="1105" y2="220" stroke="#f472b6"/>
+    <circle cx="1105" cy="205" r="18" stroke="#22d3ee"/>
+  </g>
+  <g font-family="Arial Black, Impact, sans-serif" text-anchor="middle" filter="url(#neon)">
+    <text x="800" y="170" font-size="118" fill="#f472b6" letter-spacing="8">QUINZUO</text>
+    <text x="800" y="225" font-size="34" fill="#67e8f9" letter-spacing="14">BAILE FUNK</text>
+  </g>
+  <g fill="#67e8f9" opacity="0.8">
+    <circle cx="180" cy="140" r="2"/><circle cx="300" cy="220" r="1.8"/><circle cx="1360" cy="160" r="2.2"/><circle cx="1480" cy="260" r="1.6"/>
+  </g>
+  <g stroke="#f472b6" stroke-width="2" opacity="0.5">
+    <line x1="1105" y1="205" x2="1220" y2="120"/><line x1="1105" y1="205" x2="1260" y2="200"/><line x1="1105" y1="205" x2="1220" y2="290"/>
+  </g>
+</svg>`)}`
+};
+
+const WALLPAPERS = {
+    nebula: 'radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 45%, #020617 90%)',
+    grid: 'linear-gradient(rgba(6,182,212,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.12) 1px, transparent 1px), radial-gradient(circle at 50% 40%, #0f172a, #020617)',
+    plain: '#0b1120',
+    valsa: `url("${WALLPAPER_SVGS.valsa}") center / cover no-repeat, radial-gradient(circle at 50% 40%, #2a124a, #05030f)`,
+    funk: `url("${WALLPAPER_SVGS.funk}") center / cover no-repeat, radial-gradient(circle at 50% 40%, #12001f, #030008)`
+};
+
 defineApp('config', {
     render(containerId) {
         const el = document.getElementById(containerId);
@@ -45,10 +120,11 @@ defineApp('config', {
                     <section data-section="geral">
                         <div class="qz-card-title">Interface e inicialização</div>
                         ${select('theme', 'Perfil de desktop', 'Valsa (padrão) ou Baile Funk (autonomia total).', [['valsa', 'Modo Valsa (USER)'], ['funk', 'Baile Funk']], s.theme)}
-                        ${select('wallpaper', 'Papel de parede', 'Aplicado ao #desktop imediatamente após salvar.', [['nebula', 'Nebulosa'], ['grid', 'Grade neural'], ['plain', 'Sólido']], s.wallpaper)}
+                        ${select('wallpaper', 'Papel de parede', 'Aplicado ao #desktop imediatamente após salvar.', [['nebula', 'Nebulosa'], ['grid', 'Grade neural'], ['plain', 'Sólido'], ['valsa', 'Quinzuo Valsa (SVG)'], ['funk', 'Quinzuo Baile Funk (SVG)']], s.wallpaper)}
                         ${select('language', 'Idioma do sistema', 'Idioma da interface e das mensagens.', [['pt-BR', 'Português (BR)'], ['en-US', 'English (US)']], s.language)}
                         ${check('audio', 'Áudio de interface (HQAudio)', 'Cliques, abertura e fechamento de janelas.', s.audio)}
                         ${check('autoBoot', 'Boot automático sem DEL', 'Entra no sistema sem exigir a tecla de setup.', s.autoBoot)}
+                        ${check('desktopGrid', 'Alinhar ícones da área de trabalho em grade', 'Mantém espaçamento uniforme e impede sobreposição ao soltar.', s.desktopGrid)}
                         ${select('bootDevice', 'Dispositivo de boot', 'Partição montada na inicialização.', [['vhd1', 'VHD 1'], ['vhd2', 'VHD 2'], ['vhd3', 'VHD 3'], ['vhd4', 'VHD 4'], ['flop', 'FLOP removível'], ['recovery', 'Recuperação']], s.bootDevice)}
                     </section>
                     <section data-section="cortex" hidden>
@@ -99,6 +175,20 @@ defineApp('config', {
             $('cfg_status').textContent = `[${new Date().toLocaleTimeString('pt-BR')}] ${text}`;
         }
 
+        function applyWallpaper(wallpaper) {
+            const name = WALLPAPERS[wallpaper] ? wallpaper : 'nebula';
+            const bg = WALLPAPERS[name];
+            document.documentElement.style.setProperty('--desktop-bg', bg);
+            const desktop = document.getElementById('desktop');
+            if (desktop) {
+                desktop.classList.remove('qz-wall-nebula', 'qz-wall-grid', 'qz-wall-plain', 'qz-wall-valsa', 'qz-wall-funk');
+                desktop.classList.add('qz-wall-' + name);
+                desktop.style.background = bg;
+                desktop.style.backgroundSize = name === 'grid' ? '28px 28px, 28px 28px, cover' : 'cover';
+                desktop.style.backgroundPosition = 'center';
+            }
+        }
+
         function syncForm(settings) {
             el.querySelectorAll('[data-cfg-key]').forEach((input) => {
                 const key = input.dataset.cfgKey;
@@ -125,6 +215,7 @@ defineApp('config', {
             HQAudio.uiClick();
             const patch = collect();
             await saveSettings(patch);
+            applyWallpaper(patch.wallpaper);
             $('cfg_cap').textContent = Number(cogStats.baseCap).toFixed(2);
             status('Configurações salvas no SQLite + localStorage e aplicadas ao sistema.');
         }
@@ -133,6 +224,7 @@ defineApp('config', {
             HQAudio.uiClick();
             await resetSettings();
             syncForm(DEFAULT_SETTINGS);
+            applyWallpaper(DEFAULT_SETTINGS.wallpaper);
             $('cfg_cap').textContent = Number(cogStats.baseCap).toFixed(2);
             status('Valores padrão restaurados e persistidos.');
         }
@@ -179,5 +271,6 @@ defineApp('config', {
         }
         document.addEventListener(events.SETTINGS_CHANGED, onSettingsChanged);
 
+        applyWallpaper(s.wallpaper);
     }
 });

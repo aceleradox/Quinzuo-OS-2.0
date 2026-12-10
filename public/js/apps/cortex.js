@@ -21,7 +21,8 @@ defineApp('cortex', {
                         <button class="qz-btn qz-btn-ghost" id="cx_reg">🛡️ Regular Impulsos</button>
                         <button class="qz-btn qz-btn-success" id="cx_simp">✨ Elevar Densidade Simpática</button>
                         <button class="qz-btn qz-btn-ghost" id="cx_vm">🧬 Virtualizar Maturidade</button>
-                        <button class="qz-btn qz-btn-ghost" id="cx_oc">⚡ Overclock na Maturidade</button>
+                        <button class="qz-btn qz-btn-ghost" id="cx_oc">⚡ Overclock na Maturidade (Entusiasta)</button>
+                        <button class="qz-btn qz-btn-ghost" id="cx_cogoc">🚀 Overclock Cognitivo</button>
                         <button class="qz-btn qz-btn-ghost" id="cx_reset">↺ Recalibrar Córtex</button>
                     </div>
                     <div class="qz-card">
@@ -38,15 +39,18 @@ defineApp('cortex', {
 
         const $ = (id) => el.querySelector(`#${id}`);
         function stats() {
+            const eff = (cogStats.efficiency || 1).toFixed(2);
             $('cx_stats').innerHTML = `
                 <div class="qz-card-title">Estado Atual</div>
                 <div class="grid grid-cols-2 gap-y-2 text-[11px]">
                     <div>Capacidade: <b class="text-cyan-300">${cogStats.baseCap.toFixed(2)}</b></div>
+                    <div>Eficiência: <b class="text-emerald-300">${eff}x ${cogStats.overclock || cogStats.maturityOverclock ? 'OVERPOWER' : ''}</b></div>
                     <div>Córtex: <b>${cogStats.cortex}</b></div>
                     <div>Emoção: <b>${cogStats.emo}</b></div>
                     <div>Processamento: <b>${cogStats.proc}</b></div>
                     <div>Densidade: <b>${cogStats.simp}</b></div>
                     <div>Freq.: <b>${cogStats.cortexFreq} MHz</b></div>
+                    <div>Modo: <b>${cogStats.isFunk ? 'Baile Funk' : 'Valsa'}</b></div>
                 </div>`;
             $('cx_kver').textContent = Kernel.versao();
             $('cx_kimp').textContent = Kernel.regularImpulso(cogStats.impulsosRegulados ? 0.2 : 0.75).toFixed(2);
@@ -80,7 +84,13 @@ defineApp('cortex', {
         $('cx_oc').onclick = async () => {
             HQAudio.uiClick();
             const next = !getSettings().maturityOverclock;
-            await saveSettings({ maturityOverclock: next, vmq: next ? true : getSettings().vmq });
+            await saveSettings({ maturityOverclock: next, vmq: next ? true : getSettings().vmq, cortexFreq: next ? 5200 : 2900 });
+            stats();
+        };
+        $('cx_cogoc').onclick = async () => {
+            HQAudio.uiClick();
+            const next = !getSettings().overclock;
+            await saveSettings({ overclock: next, cortexFreq: next ? 4800 : 2900 });
             stats();
         };
         $('cx_reset').onclick = async () => {

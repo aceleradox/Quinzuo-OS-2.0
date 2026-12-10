@@ -1,5 +1,3 @@
-/* Área de trabalho, Barra de Tarefas e Menu Iniciar — Estilo Windows 10 */
-
 #desktop {
     position: fixed;
     inset: 0;
@@ -8,742 +6,106 @@
     background-position: center;
     z-index: 1;
     overflow: hidden;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 }
-
-/* Raios sutis inspirados no papel de parede Hero do Windows 10 */
-#desktop::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-        linear-gradient(112deg, transparent 42%, rgba(0, 173, 239, 0.10) 56%, rgba(76, 194, 255, 0.22) 63%, transparent 74%),
-        linear-gradient(104deg, transparent 54%, rgba(0, 120, 215, 0.14) 68%, rgba(160, 230, 255, 0.16) 75%, transparent 86%);
-    z-index: 0;
-}
-
-#desktop.qz-wall-grid {
-    background-size: 28px 28px, 28px 28px, cover;
-}
-
-body.theme-funk #desktop::before {
-    opacity: 0.18;
-}
-
 #desktop.hidden, #topBar.hidden, #windowsContainer.hidden, #dockContainer.hidden { display: none; }
 
-/* Grade de ícones da área de trabalho */
-#desktopFilesGrid {
-    position: absolute;
-    top: 0;
-    bottom: 40px;
-    left: 0;
-    right: 0;
-    z-index: 2;
-}
+#desktopFilesGrid { position: absolute; top: 32px; bottom: 12px; left: 0; right: 0; }
+.desktop-file { position: absolute; cursor: pointer; transition: background 0.2s, border 0.2s; }
+.desktop-file.dragging { z-index: 5000; opacity: 0.9; cursor: grabbing !important; }
+.desktop-file.selected { background: rgba(139, 92, 246, 0.28); border-color: var(--quinzuo-cyan); }
 
-.desktop-file {
-    position: absolute;
-    width: 84px !important;
-    padding: 6px 4px !important;
-    border-radius: 2px !important;
-    border: 1px solid transparent !important;
-    cursor: default;
-    transition: background 0.1s ease, border-color 0.1s ease;
-}
-
-.desktop-file:hover {
-    background: rgba(255, 255, 255, 0.13) !important;
-    border-color: rgba(255, 255, 255, 0.24) !important;
-}
-
-.desktop-file.dragging {
-    z-index: 5000;
-    opacity: 0.85;
-    cursor: grabbing !important;
-}
-
-.desktop-file.selected {
-    background: rgba(0, 120, 215, 0.36) !important;
-    border-color: rgba(76, 194, 255, 0.85) !important;
-}
-
-.desktop-grid-preview {
-    position: absolute;
-    width: 84px;
-    height: 80px;
-    border-radius: 2px;
-    border: 1px dashed rgba(76, 194, 255, 0.85);
-    background: rgba(0, 120, 215, 0.18);
-    pointer-events: none;
-    z-index: 1;
-    transition: left 0.08s ease, top 0.08s ease;
-}
-
-.desktop-file-icon {
-    font-size: 32px;
-    line-height: 1.1;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
-    pointer-events: none;
-}
-
-.desktop-file-label {
-    font-size: 11.5px;
-    font-weight: 400;
-    line-height: 1.25;
-    color: #ffffff;
-    text-align: center;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.75);
-    word-break: break-word;
-    width: 100%;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-/* Barra de Tarefas inferior estilo Windows 10 */
 #topBar {
-    position: fixed;
-    bottom: 0;
-    top: auto;
-    left: 0;
-    right: 0;
-    height: 40px;
-    background: rgba(16, 16, 16, 0.90);
-    backdrop-filter: blur(24px);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    border-bottom: none;
-    z-index: 9000;
-    display: flex;
-    align-items: stretch;
-    padding: 0;
-    font-size: 12px;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #ffffff;
+    position: fixed; top: 0; left: 0; right: 0; height: 32px;
+    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    z-index: 9000; display: flex; align-items: center; padding: 0 12px; font-size: 12px;
 }
+.top-btn { padding: 3px 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s; font-weight: 500; }
+.top-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--quinzuo-cyan); }
 
-.w10-start-btn {
-    width: 48px;
-    height: 40px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: #ffffff;
-    cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease;
-}
-
-.w10-start-btn:hover {
-    background: rgba(255, 255, 255, 0.10);
-    color: #4cc2ff;
-}
-
-.w10-start-btn.active {
-    background: rgba(255, 255, 255, 0.14);
-    color: #00adef;
-}
-
-.w10-start-logo {
-    width: 24px;
-    height: 24px;
-    display: block;
-    object-fit: contain;
-    transition: transform 0.14s ease, filter 0.14s ease;
-}
-
-.w10-start-btn:hover .w10-start-logo,
-.w10-start-btn.active .w10-start-logo {
-    filter: brightness(1.15) drop-shadow(0 0 6px rgba(0, 194, 232, 0.55));
-    transform: scale(1.06);
-}
-
-/* Caixa de pesquisa da Barra de Tarefas do Windows 10 */
-.w10-taskbar-search {
-    width: 245px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 12px;
-    background: #ffffff;
-    border: 1px solid #d4d4d4;
-    border-top: none;
-    border-bottom: none;
-    color: #1f1f1f;
-    transition: background 0.12s ease;
-}
-
-.w10-taskbar-search:focus-within {
-    background: #ffffff;
-    box-shadow: inset 0 0 0 2px #0078d7;
-}
-
-.w10-search-icon {
-    flex-shrink: 0;
-    color: #444444;
-}
-
-.w10-taskbar-search input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    font-size: 13px;
-    font-family: inherit;
-    color: #111111;
-}
-
-.w10-taskbar-search input::placeholder {
-    color: #555555;
-}
-
-.w10-taskbar-pinned {
-    display: flex;
-    align-items: stretch;
-    flex-shrink: 0;
-    margin-left: 2px;
-}
-
-.top-btn.w10-task-btn {
-    width: 44px;
-    height: 40px;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    cursor: pointer;
-    position: relative;
-    transition: background 0.12s ease;
-}
-
-.top-btn.w10-task-btn:hover {
-    background: rgba(255, 255, 255, 0.11);
-    color: #ffffff;
-}
-
-.w10-taskbar-sep {
-    width: 1px;
-    margin: 9px 6px;
-    background: rgba(255, 255, 255, 0.14);
-    flex-shrink: 0;
-}
-
-/* Janelas abertas diretamente na Barra de Tarefas do Windows 10 */
-#topBar .w10-taskbar-apps {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: stretch;
-    gap: 2px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-}
-
-#topBar .w10-taskbar-apps::-webkit-scrollbar { display: none; }
-
-#topBar .w10-taskbar-apps .dock-item {
-    width: auto;
-    min-width: 46px;
-    max-width: 175px;
-    height: 40px;
-    padding: 0 11px;
-    gap: 8px;
-    border-radius: 0;
-    border: none;
-    background: rgba(255, 255, 255, 0.04);
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    font-size: 12px;
-    color: #f0f0f0;
-    position: relative;
-    cursor: pointer;
-    transition: background 0.12s ease;
-    transform: none !important;
-    box-shadow: none !important;
-}
-
-#topBar .w10-taskbar-apps .dock-item:hover {
-    background: rgba(255, 255, 255, 0.12);
-}
-
-#topBar .w10-taskbar-apps .dock-item.active {
-    background: rgba(255, 255, 255, 0.17);
-}
-
-#topBar .w10-taskbar-apps .dock-item.minimized {
-    opacity: 0.72;
-}
-
-#topBar .w10-taskbar-apps .dock-item::after {
-    content: '';
-    position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 0;
-    width: auto;
-    height: 2px;
-    border-radius: 0;
-    background: #76b9ed;
-    transition: left 0.15s ease, right 0.15s ease, background 0.15s ease;
-}
-
-#topBar .w10-taskbar-apps .dock-item.active::after {
-    left: 0;
-    right: 0;
-    background: #4cc2ff;
-}
-
-#topBar .w10-taskbar-apps .dock-item.minimized::after {
-    left: 10px;
-    right: 10px;
-    background: #8a8a8a;
-}
-
-#topBar .w10-taskbar-apps .dock-icon {
-    font-size: 16px;
-    line-height: 1;
-    flex-shrink: 0;
-}
-
-#topBar .w10-taskbar-apps .dock-label {
-    position: static;
-    transform: none;
-    background: transparent;
-    border: none;
-    padding: 0;
-    border-radius: 0;
-    opacity: 1;
-    font-size: 12px;
-    font-weight: 400;
-    color: #f2f2f2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
-}
-
-#topBar .w10-taskbar-apps .dock-tile-controls {
-    display: none;
-}
-
-/* Bandeja do sistema + Relógio de duas linhas do Windows 10 */
-.w10-tray {
-    display: flex;
-    align-items: stretch;
-    flex-shrink: 0;
-    margin-left: auto;
-}
-
-.w10-tray-icon {
-    width: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #e5e5e5;
-    cursor: default;
-}
-
-.w10-tray-icon:hover {
-    background: rgba(255, 255, 255, 0.10);
-}
-
-.w10-tray-clock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 0 11px;
-    line-height: 1.25;
-    font-size: 11.5px;
-    color: #ffffff;
-    cursor: default;
-}
-
-.w10-tray-clock:hover {
-    background: rgba(255, 255, 255, 0.10);
-}
-
-#topClock {
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-}
-
-#topDate {
-    font-size: 11px;
-    color: #e2e2e2;
-    font-variant-numeric: tabular-nums;
-}
-
-.w10-show-desktop {
-    width: 6px;
-    height: 40px;
-    background: transparent;
-    border: none;
-    border-left: 1px solid rgba(255, 255, 255, 0.22);
-    cursor: pointer;
-    padding: 0;
-}
-
-.w10-show-desktop:hover {
-    background: rgba(255, 255, 255, 0.18);
-}
-
-/* Menu de contexto estilo Windows 10 */
 #contextMenu {
-    position: fixed;
-    z-index: 99999;
-    width: 248px;
-    background: #2b2b2b;
-    backdrop-filter: none;
-    border: 1px solid #454545;
-    border-radius: 0;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-    color: #ffffff;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: 4px 0;
+    position: fixed; z-index: 99999; width: 224px;
+    background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(18px);
+    border: 1px solid #475569; border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7); color: #e2e8f0;
 }
 #contextMenu.hidden { display: none; }
 #contextMenu.flex { display: flex; }
-.ctx-item {
-    padding: 7px 14px;
-    cursor: pointer;
-    transition: background 0.08s;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    font-weight: 400;
-}
-.ctx-item:hover { background: #414141; }
-.ctx-label { flex: 1; }
-.ctx-sep { border-top: 1px solid #444444; margin: 4px 0; }
+.ctx-item { padding: 8px 14px; cursor: pointer; transition: background 0.1s; display: flex; align-items: center; gap: 9px; }
+.ctx-item:hover { background: rgba(139, 92, 246, 0.45); }
+.ctx-sep { border-top: 1px solid #334155; margin: 3px 0; }
 
 #bsodScreen {
-    position: fixed; inset: 0; background-color: #0078d7; z-index: 999999;
+    position: fixed; inset: 0; background-color: #0000aa; z-index: 999999;
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    font-family: 'Segoe UI', sans-serif; color: white; text-align: center; padding: 2rem;
+    font-family: 'Courier New', Courier, monospace; color: white; text-align: center; padding: 2rem;
 }
-.bsod-title { font-size: 2.1rem; font-weight: 300; background: transparent; color: #ffffff; padding: 4px 16px; margin-bottom: 24px; }
+.bsod-title { font-size: 2.25rem; font-weight: bold; background: white; color: #0000aa; padding: 4px 16px; margin-bottom: 32px; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
 
-#btnEmancipar { position: fixed; bottom: 40px; right: 0; width: 20px; height: 20px; z-index: 100000; cursor: pointer; opacity: 0; }
+#btnEmancipar { position: fixed; bottom: 0; right: 0; width: 20px; height: 20px; z-index: 100000; cursor: pointer; opacity: 0; }
 
-#bootScreen { transition: opacity 0.65s; }
+#bootScreen { transition: opacity 0.8s; }
 #bootScreen.hidden { opacity: 0; pointer-events: none; }
-
-/* Menu Iniciar estilo Windows 10 (canto inferior esquerdo com Live Tiles) */
-#startMenu {
-    user-select: none;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+.cortex-pulse {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: radial-gradient(circle, var(--quinzuo-primary) 0%, transparent 100%);
+    border: 2px solid var(--quinzuo-cyan); box-shadow: 0 0 35px var(--quinzuo-primary);
+    animation: pulseGlow 2s infinite ease-in-out;
 }
+@keyframes pulseGlow { 0%, 100% { transform: scale(0.98); } 50% { transform: scale(1.08); } }
 
+/* Menu iniciar centralizado — Deepin/Linux */
+#startMenu { user-select: none; }
 .start-overlay {
-    position: fixed;
-    inset: 0 0 40px 0;
-    z-index: 9500;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-    padding: 0;
+    position: fixed; inset: 0; z-index: 9500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
 }
-
 .start-overlay.hidden { display: none; }
-
-.start-backdrop {
-    position: absolute;
-    inset: 0;
-    background: transparent;
-}
-
+.start-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.58); backdrop-filter: blur(3px); }
 .start-panel {
     position: relative;
-    width: min(690px, 96vw);
-    height: min(560px, calc(100vh - 56px));
-    display: grid;
-    grid-template-columns: 48px 256px 1fr;
-    background: rgba(28, 28, 28, 0.95);
-    backdrop-filter: blur(28px);
-    border: 1px solid #3c3c3c;
-    border-left: none;
-    border-bottom: none;
-    border-radius: 0;
-    box-shadow: 0 -4px 40px rgba(0, 0, 0, 0.62);
+    width: min(820px, 94vw);
+    max-height: min(78vh, 720px);
+    display: flex; flex-direction: column;
+    background: rgba(15, 23, 42, 0.97);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 18px;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.75), 0 0 45px rgba(139,92,246,0.22);
     overflow: hidden;
-    animation: w10StartIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: startIn 0.16s ease-out;
 }
-
-@keyframes w10StartIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+@keyframes startIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1); } }
+.start-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 18px; border-bottom: 1px solid #334155;
+    background: linear-gradient(90deg, rgba(139,92,246,0.22), rgba(6,182,212,0.10));
 }
-
-/* Trilho esquerdo do Menu Iniciar */
-.w10-start-rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 6px 0;
-    background: rgba(20, 20, 20, 0.72);
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+.start-brand { font-size: 15px; font-weight: 900; letter-spacing: 0.08em; color: #f8fafc; display: flex; align-items: center; gap: 9px; }
+.start-brand > span { font-size: 22px; }
+.start-brand small { display: block; font-size: 9px; font-weight: 600; letter-spacing: 0.04em; color: #94a3b8; }
+.start-close {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid #ef4444;
+    background: rgba(239,68,68,0.16); color: #fecaca; font-size: 14px; font-weight: 900; cursor: pointer;
 }
+.start-close:hover { background: #ef4444; color: white; }
+.start-search { display: flex; align-items: center; gap: 8px; margin: 12px 18px 4px; padding: 7px 10px; border-radius: 9px; background: #020617; border: 1px solid #334155; }
+.start-search input { flex: 1; background: transparent; border: none; outline: none; color: #e2e8f0; font-size: 11px; }
+.start-list { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 7px; }
+.start-group { grid-column: 1 / -1; font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: #64748b; font-weight: 800; padding: 9px 4px 2px; border-bottom: 1px solid rgba(148,163,184,0.14); }
+.start-item { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 10px; cursor: pointer; font-size: 11px; font-weight: 700; color: #e2e8f0; background: #111c33; border: 1px solid #26364f; transition: background 0.12s, border 0.12s, transform 0.12s; }
+.start-item:hover { background: rgba(139, 92, 246, 0.3); border-color: var(--quinzuo-cyan); transform: translateY(-1px); }
+.start-item .start-icon { font-size: 20px; width: 26px; text-align: center; }
+.start-item .start-desc { display: block; font-size: 9px; color: #94a3b8; font-weight: 500; margin-top: 2px; }
+.start-empty { grid-column: 1 / -1; text-align: center; color: #64748b; font-size: 11px; padding: 30px; }
+.start-footer { padding: 10px 18px; border-top: 1px solid #334155; font-size: 9px; color: #64748b; text-align: center; }
 
-.w10-rail-spacer { flex: 1; }
-
-.w10-rail-btn {
-    width: 48px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: #e6e6e6;
-    cursor: pointer;
-    transition: background 0.1s ease;
-}
-
-.w10-rail-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-}
-
-.w10-rail-avatar {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #0078d7;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Coluna do meio: Lista de aplicativos */
-.w10-start-apps-col {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.start-search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 12px 12px 6px;
-    padding: 6px 9px;
-    border-radius: 0;
-    background: #141414;
-    border: 1px solid #484848;
-}
-
-.start-search:focus-within {
-    border-color: #0078d7;
-}
-
-.start-search input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #ffffff;
-    font-size: 12px;
-}
-
-.start-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 4px 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-}
-
-.start-list::-webkit-scrollbar { width: 5px; }
-.start-list::-webkit-scrollbar-track { background: transparent; }
-.start-list::-webkit-scrollbar-thumb { background: #525252; border-radius: 0; }
-
-.start-group {
-    font-size: 11px;
-    text-transform: none;
-    letter-spacing: 0.01em;
-    color: #a6a6a6;
-    font-weight: 600;
-    padding: 10px 8px 4px;
-    border-bottom: none;
-}
-
-.start-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 8px;
-    border-radius: 0;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 400;
-    color: #f3f3f3;
-    background: transparent;
-    border: 1px solid transparent;
-    transition: background 0.1s ease;
-}
-
-.start-item:hover {
-    background: rgba(255, 255, 255, 0.10);
-    border-color: transparent;
-    transform: none;
-}
-
-.start-item .start-icon {
-    font-size: 15px;
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: #0078d7;
-    color: #ffffff;
-}
-
-.start-item .start-name-wrap {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.start-item .start-desc {
-    display: block;
-    font-size: 10px;
-    color: #999999;
-    font-weight: 400;
-    margin-top: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.start-empty {
-    text-align: center;
-    color: #8c8c8c;
-    font-size: 12px;
-    padding: 26px 12px;
-}
-
-.start-footer {
-    padding: 8px 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 10.5px;
-    color: #8c8c8c;
-    text-align: left;
-}
-
-/* Coluna direita: Live Tiles do Windows 10 */
-.w10-start-tiles-col {
-    padding: 14px 16px 16px;
-    overflow-y: auto;
-    min-height: 0;
-}
-
-.w10-tiles-heading {
-    font-size: 12px;
-    font-weight: 400;
-    color: #d4d4d4;
-    margin-bottom: 10px;
-}
-
-.w10-tiles-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: 86px;
-    gap: 5px;
-}
-
-.w10-tile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    background: #0078d7;
-    border: 2px solid transparent;
-    color: #ffffff;
-    cursor: pointer;
-    overflow: hidden;
-    transition: border-color 0.1s ease, filter 0.1s ease;
-}
-
-.w10-tile:hover {
-    border-color: rgba(255, 255, 255, 0.55);
-    filter: brightness(1.08);
-}
-
-.w10-tile.wide {
-    grid-column: span 2;
-}
-
-.w10-tile-icon {
-    font-size: 26px;
-    line-height: 1;
-    margin-bottom: 8px;
-}
-
-.w10-tile-label {
-    position: absolute;
-    left: 7px;
-    right: 7px;
-    bottom: 5px;
-    font-size: 11px;
-    font-weight: 400;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Popover de janelas abertas (acima da barra inferior) */
+/* Lista de janelas no topo (substitui o dock de baixo para restaurar minimized) */
 .window-list-menu {
-    position: fixed;
-    bottom: 44px;
-    top: auto;
-    left: 340px;
-    right: auto;
-    z-index: 9600;
-    width: 260px;
-    max-height: 55vh;
-    overflow: auto;
-    background: rgba(28, 28, 28, 0.97);
-    border: 1px solid #454545;
-    border-radius: 0;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68);
-    padding: 4px;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    position: fixed; top: 34px; right: 12px; z-index: 9600;
+    width: 250px; max-height: 60vh; overflow: auto;
+    background: rgba(15,23,42,0.98); border: 1px solid #475569; border-radius: 11px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.7); padding: 6px;
 }
 .window-list-menu.hidden { display: none; }
-.window-list-menu .wm-item { font-size: 12px; border-radius: 0; }
-
-@media (max-width: 720px) {
-    .w10-taskbar-search { width: 130px; }
-    .start-panel { grid-template-columns: 44px 1fr; }
-    .w10-start-tiles-col { display: none; }
-    .window-list-menu { left: 12px; }
-}
+.window-list-menu .wm-item { font-size: 10px; }

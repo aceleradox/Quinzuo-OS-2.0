@@ -1,0 +1,13 @@
+{
+  "format": "qnz",
+  "version": 1,
+  "title": "Cobrinha Quinzuo",
+  "name": "cobrinha-quinzuo.qnz",
+  "icon": "🐍",
+  "description": "Jogo da cobrinha em .QNZ",
+  "theme": { "primary": "#22c55e", "cyan": "#86efac", "background": "#052e16", "dockStyle": "glass" },
+  "window": { "width": 560, "height": 520, "resizable": true },
+  "html": "<div class='wrap'><h2>🐍 Cobrinha Quinzuo</h2><div class='row'><button id='start'>Iniciar</button><span id='score'>Pontos: 0</span></div><canvas id='c' width='400' height='400'></canvas><p>Use as setas do teclado.</p></div>",
+  "css": "body{margin:0;background:#052e16;color:#dcfce7;font-family:sans-serif;display:flex;justify-content:center} .wrap{padding:12px;text-align:center} canvas{background:#022c22;border:2px solid #22c55e;border-radius:8px;max-width:100%} button{background:#22c55e;color:#052e16;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer} .row{display:flex;gap:10px;justify-content:center;align-items:center;margin:8px 0}",
+  "js": "const c=document.getElementById('c'),g=c.getContext('2d'),scoreEl=document.getElementById('score');let snake,dir,food,score,timer;function reset(){snake=[{x:200,y:200}];dir={x:20,y:0};food=spawn();score=0;scoreEl.textContent='Pontos: 0';}function spawn(){return {x:Math.floor(Math.random()*20)*20,y:Math.floor(Math.random()*20)*20};}function draw(){g.fillStyle='#022c22';g.fillRect(0,0,400,400);g.fillStyle='#f97316';g.fillRect(food.x,food.y,18,18);g.fillStyle='#4ade80';snake.forEach((s,i)=>{g.fillStyle=i===0?'#86efac':'#22c55e';g.fillRect(s.x,s.y,18,18);});}function step(){const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=400||head.y>=400||snake.some(s=>s.x===head.x&&s.y===head.y)){clearInterval(timer);timer=null;scoreEl.textContent='Game over! Pontos: '+score;return;}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score++;scoreEl.textContent='Pontos: '+score;food=spawn();}else snake.pop();draw();}document.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&dir.y===0)dir={x:0,y:-20};if(e.key==='ArrowDown'&&dir.y===0)dir={x:0,y:20};if(e.key==='ArrowLeft'&&dir.x===0)dir={x:-20,y:0};if(e.key==='ArrowRight'&&dir.x===0)dir={x:20,y:0};});document.getElementById('start').onclick=()=>{clearInterval(timer);reset();draw();timer=setInterval(step,120);};reset();draw();"
+}

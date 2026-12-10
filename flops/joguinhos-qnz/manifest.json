@@ -1,0 +1,34 @@
+{
+  "id": "joguinhos-qnz",
+  "name": "Joguinhos Quinzuo (.QNZ)",
+  "description": "Pacote com jogos em .QNZ para area de trabalho e menu iniciar: Cobrinha, Clique e Memoria.",
+  "icon": "🎮",
+  "version": "1.0.0",
+  "author": "Quinzuo Labs",
+  "files": [
+    {
+      "path": "cobrinha-quinzuo.qnz",
+      "name": "cobrinha-quinzuo.qnz",
+      "type": "application/x-qnz",
+      "dock": true,
+      "icon": "🐍",
+      "label": "Cobrinha Quinzuo"
+    },
+    {
+      "path": "clique-quinzuo.qnz",
+      "name": "clique-quinzuo.qnz",
+      "type": "application/x-qnz",
+      "dock": true,
+      "icon": "🎯",
+      "label": "Clique Quinzuo"
+    },
+    {
+      "path": "memoria-quinzuo.qnz",
+      "name": "memoria-quinzuo.qnz",
+      "type": "application/x-qnz",
+      "dock": true,
+      "icon": "🧠",
+      "label": "Memoria Quinzuo"
+    }
+  ]
+}

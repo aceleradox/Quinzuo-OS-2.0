@@ -113,8 +113,9 @@ export async function startBootSequence() {
         : 'CAPACIDADE COGNITIVA 5.8 · NÚCLEO CÓRTEX PRÉ-FRONTAL';
     document.getElementById('bootIcon').textContent = isFunk ? '🕶️' : '🧠';
 
-    // Cada frase fica visível por 2 passos. Overclock reduz o tempo, mas mantém a leitura confortável.
-    const delay = s.overclock ? 430 : 920;
+    // Cada frase fica visível por 2 passos. Overclock/maturidade dão overpower e deixam boot mais eficiente.
+    const overpowered = s.overclock || s.maturityOverclock || s.supremo;
+    const delay = overpowered ? 260 : 920;
     const steps = 24;
     const progressCurve = [0, 2, 4, 7, 9, 12, 16, 18, 22, 26, 31, 35, 41, 46, 52, 57, 63, 68, 74, 79, 84, 88, 92, 96, 100];
     const phases = {
@@ -177,6 +178,7 @@ export async function startBootSequence() {
     log.textContent = 'amiga... a-mo';
     if (counter) counter.textContent = 'frase 12 / 12 · sistema pronto';
     bar.style.width = '100%';
+    updateSub('[HANORA QUINZERITA] carregando terminal... up... up... uuppp!');
     updateSub('[OK] sinapses estáveis · iniciando área de trabalho');
     await sleep(delay * 2);
 

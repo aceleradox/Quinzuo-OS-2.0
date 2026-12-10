@@ -22,13 +22,19 @@ import './config.js';
 import './notepad.js';
 import './browser.js';
 import './arcade.js';
-import './minesweeper.js';
 import './personalizar.js';
 import './office.js';
 import './word.js';
 import './excel.js';
 import './access.js';
 import './net-tools.js';
+import './embed.js';
+import './hanora.js';
+import './music-studio.js';
+import './beat-maker.js';
+import './photo-editor.js';
+import './bitcoin-p2p.js';
+import './app-store.js';
 
 defineApp('bios', {
     render(containerId) {
