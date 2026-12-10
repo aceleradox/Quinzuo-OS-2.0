@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { state, events, emit } from './state.js';
 import { BackendFS } from './fs.js';
 import { HQAudio } from './audio.js';
 import { openApp } from './window-manager.js';
@@ -40,6 +40,8 @@ export function initContextMenu() {
         } else {
             html += item('Atualizar arquivos', 'refresh', 0, '🔄');
             html += separator();
+            html += item('Organizar ícones na grade', 'arrange-grid', 0, '▦');
+            html += separator();
             html += item('Novo bloco de notas', 'newnote', 0, '📝');
             html += item('Novo app .QNZ', 'designer', 0, '🎛️');
             html += separator();
@@ -66,13 +68,16 @@ export function initContextMenu() {
             };
         });
 
-        let x = e.pageX, y = e.pageY;
-        if (x + 230 > window.innerWidth) x = window.innerWidth - 230;
-        if (y + menu.offsetHeight + 10 > window.innerHeight) y = Math.max(34, window.innerHeight - menu.offsetHeight - 10);
-        menu.style.left = `${x}px`;
-        menu.style.top = `${y}px`;
         menu.classList.remove('hidden');
         menu.classList.add('flex');
+
+        let x = e.pageX, y = e.pageY;
+        const menuWidth = menu.offsetWidth || 248;
+        const menuHeight = menu.offsetHeight || 240;
+        if (x + menuWidth > window.innerWidth) x = Math.max(8, window.innerWidth - menuWidth - 8);
+        if (y + menuHeight + 44 > window.innerHeight) y = Math.max(8, window.innerHeight - menuHeight - 44);
+        menu.style.left = `${x}px`;
+        menu.style.top = `${y}px`;
     });
 
     document.addEventListener('click', () => {
@@ -82,7 +87,7 @@ export function initContextMenu() {
 }
 
 function item(label, action, id, icon) {
-    return `<div class="ctx-item" data-action="${action}" data-id="${id}"><span>${icon}</span> ${label}</div>`;
+    return `<div class="ctx-item" data-action="${action}" data-id="${id}"><span>${icon}</span><span class="ctx-label">${label}</span></div>`;
 }
 function separator() {
     return '<div class="ctx-sep"></div>';
@@ -108,6 +113,7 @@ function runAction(action, id) {
         }
         case 'trash': BackendFS.trashFile(id); break;
         case 'refresh': BackendFS.fetchAll(); break;
+        case 'arrange-grid': emit(events.DESKTOP_ARRANGE); break;
         case 'newnote': openApp('notepad'); break;
         case 'designer': openApp('qnz-designer'); break;
         case 'personalizar': openApp('personalizar'); break;

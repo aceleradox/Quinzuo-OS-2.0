@@ -102,3 +102,101 @@ test('aplica o wallpaper escolhido imediatamente e após recarregar', async ({ p
     await expect(page.getByRole('button', { name: 'Salvar e Iniciar', exact: true })).toBeVisible();
     await expect(desktop).toHaveCSS('background-size', '28px 28px, 28px 28px, cover');
 });
+
+async function getIconPos(locator) {
+    return locator.evaluate((el) => ({
+        left: Math.round(parseFloat(el.style.left) || 0),
+        top: Math.round(parseFloat(el.style.top) || 0)
+    }));
+}
+
+async function dragIconTo(page, locator, targetLeft, targetTop) {
+    const gridBox = await page.locator('#desktopFilesGrid').boundingBox();
+    const box = await locator.boundingBox();
+    const startX = box.x + box.width / 2;
+    const startY = box.y + box.height / 2;
+    const endX = gridBox.x + targetLeft + box.width / 2;
+    const endY = gridBox.y + targetTop + box.height / 2;
+
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(endX, endY, { steps: 6 });
+    await page.mouse.up();
+}
+
+function rectsOverlap(a, b) {
+    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+test('mantém o alinhamento em grade ativo por padrão sem opção de desativar e corrige posições salvas fora da grade', async ({ page, os }) => {
+    await os.seed('fs', { name: 'alfa.txt', content: 'A' });
+    await os.seed('fs', { name: 'beta.txt', content: 'B' });
+    await page.addInitScript(() => {
+        if (!localStorage.getItem('quinzuoIconPos')) {
+            localStorage.setItem('quinzuoIconPos', JSON.stringify({
+                'app:minesweeper': { left: 18, top: 16 },
+                '1': { left: 20, top: 18 },
+                '2': { left: 237, top: 179 }
+            }));
+        }
+    });
+    await os.boot();
+
+    const mines = page.locator('#desktop .desktop-file[data-name="Campo Minado"]');
+    const alfa = page.locator('#desktop .desktop-file[data-name="alfa.txt"]');
+    const beta = page.locator('#desktop .desktop-file[data-name="beta.txt"]');
+
+    await expect(page.locator('#desktopFilesGrid')).toHaveAttribute('data-align-grid', 'true');
+
+    // Menu de contexto não oferece opção para desativar a grade, apenas organizar
+    await page.locator('#desktopFilesGrid').click({ button: 'right', position: { x: 600, y: 300 } });
+    await expect(page.locator('#contextMenu [data-action="toggle-grid"]')).toHaveCount(0);
+    await expect(page.locator('#contextMenu [data-action="arrange-grid"]')).toBeVisible();
+    await page.locator('#desktopFilesGrid').click({ position: { x: 400, y: 300 } });
+
+    // Todos os ícones devem estar alinhados à grade (origin 12, passo 92x94) e sem sobreposição
+    const icons = [mines, alfa, beta];
+    const boxes = [];
+    for (const icon of icons) {
+        const pos = await getIconPos(icon);
+        expect((pos.left - 12) % 92).toBe(0);
+        expect((pos.top - 12) % 94).toBe(0);
+        boxes.push(await icon.boundingBox());
+    }
+    for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) {
+            expect(rectsOverlap(boxes[i], boxes[j])).toBe(false);
+        }
+    }
+});
+
+test('alinha automaticamente ao arrastar, impede sobreposição e permite organizar ícones na grade', async ({ page, os }) => {
+    await os.seed('fs', { name: 'um.txt', content: '1' });
+    await os.seed('fs', { name: 'dois.txt', content: '2' });
+    await os.boot();
+
+    const mines = page.locator('#desktop .desktop-file[data-name="Campo Minado"]');
+    const um = page.locator('#desktop .desktop-file[data-name="um.txt"]');
+    const dois = page.locator('#desktop .desktop-file[data-name="dois.txt"]');
+
+    // Arrasta "um.txt" para uma posição fora da grade e verifica encaixe automático
+    await dragIconTo(page, um, 210, 195);
+    const umSnapped = await getIconPos(um);
+    expect(umSnapped).toEqual({ left: 196, top: 200 });
+
+    // Tenta arrastar "dois.txt" exatamente sobre "Campo Minado" e verifica ausência de sobreposição
+    const minesPos = await getIconPos(mines);
+    await dragIconTo(page, dois, minesPos.left, minesPos.top);
+    const doisSnapped = await getIconPos(dois);
+    expect((doisSnapped.left - 12) % 92).toBe(0);
+    expect((doisSnapped.top - 12) % 94).toBe(0);
+    expect(doisSnapped).not.toEqual(minesPos);
+    expect(rectsOverlap(await mines.boundingBox(), await dois.boundingBox())).toBe(false);
+
+    // Usa "Organizar ícones na grade" para compactar com espaçamento uniforme
+    await page.locator('#desktopFilesGrid').click({ button: 'right', position: { x: 600, y: 300 } });
+    await page.locator('#contextMenu [data-action="arrange-grid"]').click();
+    expect(await getIconPos(mines)).toEqual({ left: 12, top: 12 });
+    expect(await getIconPos(um)).toEqual({ left: 12, top: 106 });
+    expect(await getIconPos(dois)).toEqual({ left: 12, top: 200 });
+});
