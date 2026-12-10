@@ -29,9 +29,15 @@ export const APP_META = [
 
     { id: 'browser', name: 'Navegador / View', icon: '🌐', category: 'Utilidades', desc: 'Visualizador HTML e URLs', width: 800, height: 600 },
     { id: 'arcade', name: 'Quinzuo Arcade', icon: '🕹️', category: 'Utilidades', desc: 'Hub de jogos web', width: 900, height: 620 },
-    { id: 'minesweeper', name: 'Campo Minado', icon: '💣', category: 'Utilidades', desc: 'Clássico Campo Minado estilo Windows', width: 520, height: 540 },
     { id: 'personalizar', name: 'Personalizar OS', icon: '🖌️', category: 'Utilidades', desc: 'CSS e widgets do desktop', width: 820, height: 540 },
-    { id: 'nettools', name: 'Quiznuo WHOIS / CURL', icon: '🌐', category: 'Utilidades', desc: 'Rede, DNS e requisições HTTP', width: 860, height: 600 }
+    { id: 'nettools', name: 'Quiznuo WHOIS / CURL', icon: '🌐', category: 'Utilidades', desc: 'Rede, DNS e requisições HTTP', width: 860, height: 600 },
+    { id: 'embed', name: 'Envolver Embed', icon: '🧩', category: 'Internet', desc: 'Cria embed de sites com aviso de suporte', width: 920, height: 620 },
+    { id: 'hanora', name: 'Hanora Quinzerita', icon: '💗', category: 'Sistema', desc: 'Terminal da Hanora: up uuppp', width: 820, height: 520 },
+    { id: 'music-studio', name: 'Quinzuo Music Studio', icon: '🎵', category: 'Criatividade', desc: 'Editor de música profissional (SVG)', width: 980, height: 640 },
+    { id: 'beat-maker', name: 'Quinzuo Beat Maker', icon: '🥁', category: 'Criatividade', desc: 'Beat maker com pads e sequenciador', width: 980, height: 640 },
+    { id: 'photo-editor', name: 'Quinzuo Photo Editor Pro', icon: '🖼️', category: 'Criatividade', desc: 'Editor de fotos profissional (SVG)', width: 1040, height: 700 },
+    { id: 'bitcoin-p2p', name: 'Bitcoin P2P / Ancap Tools', icon: '₿', category: 'Utilidades', desc: 'Ferramentas Bitcoin, P2P local e ancap', width: 980, height: 680 },
+    { id: 'app-store', name: 'Quinzuo App Store', icon: '🛍️', category: 'Sistema', desc: 'Loja de apps e pacotes QNZ/FLOP', width: 980, height: 680 }
 ];
 
 APP_META.forEach((meta) => registry.set(meta.id, { ...meta, render: null }));

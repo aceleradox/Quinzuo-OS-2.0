@@ -1,13 +1,10 @@
 :root {
-    --quinzuo-primary: #0078d7;
-    --quinzuo-cyan: #00adef;
-    --desktop-bg:
-        radial-gradient(ellipse 68% 72% at 72% 46%, rgba(0, 173, 239, 0.42) 0%, rgba(0, 120, 215, 0.22) 38%, transparent 70%),
-        radial-gradient(ellipse 46% 62% at 62% 52%, rgba(76, 194, 255, 0.25) 0%, transparent 62%),
-        linear-gradient(122deg, #001021 0%, #002040 34%, #00427a 66%, #001830 100%);
-    --dock-height: 40px;
-    --qz-panel: rgba(24, 24, 24, 0.96);
-    --qz-border: rgba(255, 255, 255, 0.12);
+    --quinzuo-primary: #8b5cf6;
+    --quinzuo-cyan: #06b6d4;
+    --desktop-bg: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 45%, #020617 90%);
+    --dock-height: 78px;
+    --qz-panel: rgba(15, 23, 42, 0.96);
+    --qz-border: rgba(148, 163, 184, 0.22);
 }
 
 body.theme-funk {
@@ -19,8 +16,8 @@ body.theme-funk {
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
 body {
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: #000000;
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #070913;
     color: #f8fafc;
     user-select: none;
 }
@@ -102,170 +99,62 @@ button, input, textarea, select { font-family: inherit; }
 
 .qz-mono { font-family: 'Cascadia Code', 'Consolas', 'Courier New', monospace; }
 
-/* Boot — Estilo tela de inicialização do Windows 10 */
-#bootScreen {
-    background: #000000;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    justify-content: center;
-    align-items: center;
-    padding: 32px 24px 110px;
-}
-
-.w10-boot-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: min(640px, 92vw);
-    text-align: center;
-}
-
-.w10-boot-logo {
-    margin-bottom: 24px;
-    filter: drop-shadow(0 0 24px rgba(0, 173, 239, 0.16));
-}
-
-.w10-boot-brand {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 4px;
-}
-
-.w10-boot-emoji {
-    font-size: 18px;
-    line-height: 1;
-    opacity: 0.85;
-}
-
-#bootTitle {
-    margin: 0;
-    font-size: clamp(20px, 2.4vw, 26px);
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    color: #ffffff;
-    text-shadow: none;
-    background: none;
-    -webkit-text-fill-color: #ffffff;
-}
-
-#bootSubtitle {
-    margin: 0 0 38px;
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    color: #8c8c8c;
-    text-shadow: none;
-}
-
-/* Anel giratório de pontos clássico do Windows 10 */
-.w10-spinner {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 26px;
-}
-
-.w10-dot {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transform: rotate(225deg);
-    animation: w10Orbit 4.2s infinite;
-}
-
-.w10-dot::after {
-    content: '';
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #ffffff;
-    left: 50%;
-    top: 0;
-    transform: translateX(-50%);
-}
-
-.w10-dot:nth-child(2) { animation-delay: 0.18s; }
-.w10-dot:nth-child(3) { animation-delay: 0.36s; }
-.w10-dot:nth-child(4) { animation-delay: 0.54s; }
-.w10-dot:nth-child(5) { animation-delay: 0.72s; }
-
-@keyframes w10Orbit {
-    0%   { transform: rotate(225deg); opacity: 1; animation-timing-function: ease-out; }
-    7%   { transform: rotate(345deg); animation-timing-function: linear; }
-    30%  { transform: rotate(455deg); animation-timing-function: ease-in-out; }
-    39%  { transform: rotate(690deg); animation-timing-function: linear; }
-    70%  { transform: rotate(815deg); opacity: 1; animation-timing-function: ease-out; }
-    75%  { transform: rotate(945deg); animation-timing-function: ease-out; }
-    76%  { transform: rotate(945deg); opacity: 0; }
-    100% { transform: rotate(945deg); opacity: 0; }
-}
-
+/* Boot — frases em destaque e log de carregamento realista */
 #bootPhraseBox {
-    width: 100%;
-    min-height: 54px;
+    width: min(760px, 92vw);
+    min-height: 96px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    animation: none;
+    gap: 8px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.88), rgba(2, 6, 23, 0.92));
+    box-shadow: 0 0 45px rgba(6, 182, 212, 0.18), inset 0 0 24px rgba(139, 92, 246, 0.12);
+    animation: qzBootGlow 2.4s ease-in-out infinite alternate;
 }
-
 #bootLog {
-    color: #ffffff;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: clamp(18px, 2.2vw, 22px);
-    font-weight: 300;
-    line-height: 1.35;
+    color: #a5f3fc;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: clamp(17px, 2.5vw, 30px);
+    font-weight: 800;
+    line-height: 1.25;
     text-align: center;
     letter-spacing: 0.01em;
-    text-shadow: none;
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.85), 0 0 28px rgba(34, 211, 238, 0.35);
 }
-
 #bootPhraseCount {
-    color: #808080;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    text-transform: none;
-}
-
-.w10-boot-progress {
-    width: min(260px, 75vw);
-    height: 3px;
-    margin-top: 18px;
-    background: #262626;
-    overflow: hidden;
-}
-
-.w10-boot-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: #0078d7;
-    transition: width 0.3s ease;
-}
-
-#bootSubLog {
-    position: fixed;
-    left: 24px;
-    right: 24px;
-    bottom: 18px;
-    max-width: 760px;
-    margin: 0 auto;
-    min-height: 0;
-    color: #555555;
+    color: #818cf8;
+    font-family: 'Cascadia Code', Consolas, monospace;
     font-size: 10px;
-    line-height: 1.5;
-    white-space: pre-line;
-    text-align: center;
-    pointer-events: none;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
+#bootSubLog {
+    width: min(760px, 92vw);
+    min-height: 76px;
+    margin-top: 14px;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.55;
+    white-space: pre-line;
+    text-align: left;
+}
+@keyframes qzBootGlow {
+    from { box-shadow: 0 0 28px rgba(6, 182, 212, 0.12), inset 0 0 20px rgba(139, 92, 246, 0.10); }
+    to { box-shadow: 0 0 58px rgba(6, 182, 212, 0.30), inset 0 0 30px rgba(139, 92, 246, 0.20); }
+}
+
+/* Título e subtítulo com o mesmo tamanho, combinando com as frases */
+#bootTitle,
+#bootSubtitle {
+    font-size: clamp(22px, 3.4vw, 40px);
+    line-height: 1.15;
+    text-align: center;
+    text-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+}
+#bootTitle { font-weight: 900; }
+#bootSubtitle { font-weight: 700; letter-spacing: 0.04em; }

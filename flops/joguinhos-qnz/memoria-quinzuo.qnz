@@ -1,0 +1,13 @@
+{
+  "format": "qnz",
+  "version": 1,
+  "title": "Memória Quinzuo",
+  "name": "memoria-quinzuo.qnz",
+  "icon": "🧠",
+  "description": "Jogo da memória em .QNZ",
+  "theme": { "primary": "#8b5cf6", "cyan": "#22d3ee", "background": "#0f172a", "dockStyle": "glass" },
+  "window": { "width": 520, "height": 560, "resizable": true },
+  "html": "<div class='wrap'><h2>🧠 Memória Quinzuo</h2><div class='row'><button id='start'>Novo jogo</button><span id='status'>Encontre os pares</span></div><div id='grid'></div></div>",
+  "css": "body{margin:0;background:#0f172a;color:#e2e8f0;font-family:sans-serif}.wrap{padding:14px;text-align:center}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:14px auto}.card{height:72px;border-radius:10px;border:1px solid #475569;background:#1e293b;font-size:28px;cursor:pointer}.card.open{background:#312e81}.row{display:flex;gap:10px;justify-content:center;align-items:center}button#start{background:#8b5cf6;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}",
+  "js": "const icons=['🍓','🍓','🎵','🎵','💗','💗','⚡','⚡','🌙','🌙','🧩','🧩','🦋','🦋','🔥','🔥'];const grid=document.getElementById('grid');const status=document.getElementById('status');let open=[],lock=false,done=0;function shuffle(a){return a.sort(()=>Math.random()-0.5);}function build(){grid.innerHTML='';open=[];lock=false;done=0;status.textContent='Encontre os pares';shuffle(icons.slice()).forEach((icon,i)=>{const b=document.createElement('button');b.className='card';b.dataset.icon=icon;b.dataset.i=i;b.textContent='?';b.onclick=()=>pick(b);grid.appendChild(b);});}function pick(b){if(lock||b.classList.contains('open')||b.classList.contains('done'))return;b.classList.add('open');b.textContent=b.dataset.icon;open.push(b);if(open.length===2){lock=true;const [a,c]=open;if(a.dataset.icon===c.dataset.icon){a.classList.add('done');c.classList.add('done');done+=2;open=[];lock=false;status.textContent=done===icons.length?'Você venceu!':'Boa!';}else{setTimeout(()=>{a.classList.remove('open');c.classList.remove('open');a.textContent='?';c.textContent='?';open=[];lock=false;},700);}}}document.getElementById('start').onclick=build;build();"
+}

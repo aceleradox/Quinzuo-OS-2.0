@@ -1,8 +1,10 @@
-import { state, events, emit } from './state.js';
+import { state } from './state.js';
 import { BackendFS } from './fs.js';
 import { HQAudio } from './audio.js';
 import { openApp } from './window-manager.js';
 import { installQnzToDock, parseQnz } from './qnz.js';
+import { arrangeDesktopIcons, isDesktopGridEnabled, toggleDesktopGrid } from './desktop.js';
+import { getSettings } from './settings.js';
 
 const ACTIONS = {};
 
@@ -18,47 +20,34 @@ export function initContextMenu() {
         let html = '';
 
         if (fileItem) {
-            const appId = fileItem.dataset.appId;
-            if (appId) {
-                html += `<div class="ctx-item" data-open-app="${appId}"><span>👁️</span> Abrir</div>`;
-            } else {
-                const id = Number(fileItem.dataset.id);
-                const f = state.files.find((file) => file.id === id);
-                const isQnz = f && (f.name.toLowerCase().endsWith('.qnz') || f.type === 'application/x-qnz');
+            const id = Number(fileItem.dataset.id);
+            const f = state.files.find((file) => file.id === id);
+            const isQnz = f && (f.name.toLowerCase().endsWith('.qnz') || f.type === 'application/x-qnz');
 
-                html += item('Abrir', 'open', id, '👁️');
-                if (f && (f.type.includes('html') || f.name.endsWith('.html') || f.type.includes('javascript') || isQnz)) {
-                    html += item(isQnz ? 'Designer .QNZ' : 'Editar código', 'edit', id, '⚡');
-                }
-                if (isQnz) {
-                    html += item('Instalar no Dock', 'dock', id, '⚓');
-                }
-                html += separator();
-                html += item('Renomear', 'rename', id, '✏️');
-                html += `<div class="ctx-item text-red-400 hover:!bg-red-500 hover:!text-white" data-action="trash" data-id="${id}"><span>🗑️</span> Enviar para Lixeira</div>`;
+            html += item('Abrir', 'open', id, '👁️');
+            if (f && (f.type.includes('html') || f.name.endsWith('.html') || f.type.includes('javascript') || isQnz)) {
+                html += item(isQnz ? 'Designer .QNZ' : 'Editar código', 'edit', id, '⚡');
             }
+            if (isQnz) {
+                html += item('Instalar no Dock', 'dock', id, '⚓');
+            }
+            html += separator();
+            html += item('Renomear', 'rename', id, '✏️');
+            html += `<div class="ctx-item text-red-400 hover:!bg-red-500 hover:!text-white" data-action="trash" data-id="${id}"><span>🗑️</span> Enviar para Lixeira</div>`;
         } else {
             html += item('Atualizar arquivos', 'refresh', 0, '🔄');
             html += separator();
-            html += item('Organizar ícones na grade', 'arrange-grid', 0, '▦');
-            html += separator();
             html += item('Novo bloco de notas', 'newnote', 0, '📝');
             html += item('Novo app .QNZ', 'designer', 0, '🎛️');
+            html += separator();
+            html += item(isDesktopGridEnabled() ? 'Desativar alinhamento em grade' : 'Ativar alinhamento em grade', 'toggle-grid', 0, '🔲');
+            html += item('Organizar ícones em grade', 'arrange-grid', 0, '🧩');
             html += separator();
             html += item('Personalizar OS', 'personalizar', 0, '🖌️');
             html += item('BIOS / Configuração', 'bios', 0, '🔧');
         }
 
         menu.innerHTML = html;
-        menu.querySelectorAll('[data-open-app]').forEach((node) => {
-            node.onclick = (ev) => {
-                ev.stopPropagation();
-                HQAudio.uiClick();
-                openApp(node.dataset.openApp);
-                menu.classList.add('hidden');
-                menu.classList.remove('flex');
-            };
-        });
         menu.querySelectorAll('[data-action]').forEach((node) => {
             node.onclick = (ev) => {
                 ev.stopPropagation();
@@ -68,16 +57,13 @@ export function initContextMenu() {
             };
         });
 
-        menu.classList.remove('hidden');
-        menu.classList.add('flex');
-
         let x = e.pageX, y = e.pageY;
-        const menuWidth = menu.offsetWidth || 248;
-        const menuHeight = menu.offsetHeight || 240;
-        if (x + menuWidth > window.innerWidth) x = Math.max(8, window.innerWidth - menuWidth - 8);
-        if (y + menuHeight + 44 > window.innerHeight) y = Math.max(8, window.innerHeight - menuHeight - 44);
+        if (x + 230 > window.innerWidth) x = window.innerWidth - 230;
+        if (y + menu.offsetHeight + 10 > window.innerHeight) y = Math.max(34, window.innerHeight - menu.offsetHeight - 10);
         menu.style.left = `${x}px`;
         menu.style.top = `${y}px`;
+        menu.classList.remove('hidden');
+        menu.classList.add('flex');
     });
 
     document.addEventListener('click', () => {
@@ -87,7 +73,7 @@ export function initContextMenu() {
 }
 
 function item(label, action, id, icon) {
-    return `<div class="ctx-item" data-action="${action}" data-id="${id}"><span>${icon}</span><span class="ctx-label">${label}</span></div>`;
+    return `<div class="ctx-item" data-action="${action}" data-id="${id}"><span>${icon}</span> ${label}</div>`;
 }
 function separator() {
     return '<div class="ctx-sep"></div>';
@@ -113,9 +99,10 @@ function runAction(action, id) {
         }
         case 'trash': BackendFS.trashFile(id); break;
         case 'refresh': BackendFS.fetchAll(); break;
-        case 'arrange-grid': emit(events.DESKTOP_ARRANGE); break;
         case 'newnote': openApp('notepad'); break;
         case 'designer': openApp('qnz-designer'); break;
+        case 'toggle-grid': toggleDesktopGrid(); break;
+        case 'arrange-grid': arrangeDesktopIcons(); break;
         case 'personalizar': openApp('personalizar'); break;
         case 'bios': openApp('bios'); break;
     }

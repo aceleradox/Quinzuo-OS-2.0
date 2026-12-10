@@ -11,8 +11,8 @@ const app = express();
 // Sandboxed iframes have a "null" origin: allow cross-origin calls to the API.
 app.use(cors());
 
-const PORT = Number(process.env.PORT || 3000);
-const dbFile = process.env.QUINZUO_VHD_PATH || path.join(__dirname, 'vhd.sqlite');
+const PORT = process.env.PORT || 3000;
+const dbFile = path.join(__dirname, 'vhd.sqlite');
 const FLOPS_DIR = path.join(__dirname, 'flops');
 
 const dbExists = fs.existsSync(dbFile);
@@ -20,7 +20,6 @@ const dbExists = fs.existsSync(dbFile);
 const db = new sqlite3.Database(dbFile, (err) => {
     if (err) {
         console.error("Erro ao conectar no VHD (SQLite):", err.message);
-        process.exitCode = 1;
     } else {
         console.log(dbExists ? "VHD existente montado." : "Novo VHD criado.");
 
@@ -47,7 +46,6 @@ const db = new sqlite3.Database(dbFile, (err) => {
             // Auto-correção para bases antigas (Lixeira, Partições e Conteúdo)
             db.run("ALTER TABLE files ADD COLUMN trashed BOOLEAN NOT NULL DEFAULT 0", () => {});
             db.run("ALTER TABLE files ADD COLUMN partition_id INTEGER NOT NULL DEFAULT 1", () => {});
-            db.wait(startServer);
         });
     }
 });
@@ -57,6 +55,45 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/flops', express.static(FLOPS_DIR));
 
 app.get('/api/ping', (req, res) => res.json({ status: 'alive', kernel: 'Cognitive-VM 5.8', build: '15y' }));
+
+// Verifica updates do repositório oficial (GitHub público)
+app.get('/api/update/check', async (req, res) => {
+    const repo = 'aceleradox/Quinzuo-OS-2.0';
+    const apiBase = `https://api.github.com/repos/${repo}`;
+    const headers = { 'User-Agent': 'Quinzuo-OS-Static', 'Accept': 'application/vnd.github+json' };
+    try {
+        const [repoRes, branchesRes, commitsRes] = await Promise.all([
+            fetch(apiBase, { headers, signal: AbortSignal.timeout(12000) }),
+            fetch(`${apiBase}/branches?per_page=20`, { headers, signal: AbortSignal.timeout(12000) }),
+            fetch(`${apiBase}/commits?per_page=1`, { headers, signal: AbortSignal.timeout(12000) })
+        ]);
+
+        const repoJson = repoRes.ok ? await repoRes.json() : null;
+        const branches = branchesRes.ok ? await branchesRes.json() : [];
+        const commits = commitsRes.ok ? await commitsRes.json() : [];
+        const latestCommit = Array.isArray(commits) && commits[0] ? {
+            sha: commits[0].sha,
+            short: String(commits[0].sha || '').slice(0, 7),
+            message: commits[0].commit?.message || '',
+            date: commits[0].commit?.committer?.date || commits[0].commit?.author?.date || null,
+            url: commits[0].html_url || null
+        } : null;
+
+        res.json({
+            ok: true,
+            repo,
+            repoUrl: `https://github.com/${repo}`,
+            defaultBranch: repoJson?.default_branch || 'main',
+            pushedAt: repoJson?.pushed_at || null,
+            updatedAt: repoJson?.updated_at || null,
+            branches: Array.isArray(branches) ? branches.map((b) => ({ name: b.name, sha: b.commit?.sha || null })) : [],
+            latestCommit,
+            checkedAt: new Date().toISOString()
+        });
+    } catch (err) {
+        res.status(502).json({ ok: false, error: err.message, repo, repoUrl: `https://github.com/${repo}` });
+    }
+});
 
 /* --------------------------------- REDE (curl/whois) --------------------------- */
 
@@ -554,8 +591,4 @@ app.post('/api/terminal', (req, res) => {
     });
 });
 
-function startServer() {
-    const server = app.listen(PORT, process.env.QUINZUO_HOST, () => {
-        console.log(`Quinzuo OS Static 5.8 rodando em http://localhost:${server.address().port}`);
-    });
-}
+app.listen(PORT, () => console.log(`Quinzuo OS Static 5.8 rodando em http://localhost:${PORT}`));

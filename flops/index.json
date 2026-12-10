@@ -36,6 +36,13 @@
       "dir": "quinzeta-db-qnz",
       "name": "Quinzeta DB",
       "icon": "🗄️"
+    },
+    {
+      "id": "joguinhos-qnz",
+      "dir": "joguinhos-qnz",
+      "name": "Joguinhos Quinzuo (.QNZ)",
+      "icon": "🎮",
+      "description": "Cobrinha, Clique e Memória para desktop/menu iniciar"
     }
   ]
 }
