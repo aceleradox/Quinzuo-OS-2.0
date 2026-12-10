@@ -15,7 +15,8 @@ export const events = {
     SETTINGS_CHANGED: 'qz:settings-changed',
     DOCK_CHANGED: 'qz:dock-changed',
     WINDOW_FOCUS: 'qz:window-focus',
-    TOAST: 'qz:toast'
+    TOAST: 'qz:toast',
+    DESKTOP_ARRANGE: 'qz:desktop-arrange'
 };
 
 export function emit(name, detail) {

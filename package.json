@@ -8,7 +8,7 @@
     "dev": "nodemon server.js",
     "build:kernel": "node tools/build-cognitive-kernel.cjs",
     "check": "node tools/validate.cjs",
-    "test": "node --test tests/api.test.cjs",
+    "test": "node --test tests/api.test.cjs tests/desktop-grid.test.cjs",
     "test:e2e": "playwright test",
     "check:all": "npm run check && npm test && npm run test:e2e"
   },

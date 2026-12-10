@@ -5,6 +5,12 @@ import { HQAudio } from './audio.js';
 import { openApp, restoreWindow, focusWindow, minimizeWindow } from './window-manager.js';
 import { parseQnz } from './qnz.js';
 import { openFile } from './context-menu.js';
+import {
+    DESKTOP_GRID,
+    alignPositionsToGrid,
+    arrangePositionsToGrid,
+    snapPositionToGrid
+} from './desktop-grid.js';
 
 let initialized = false;
 let pingTimer = null;
@@ -117,7 +123,9 @@ export function initDesktop() {
 
     document.addEventListener(events.FS_CHANGED, () => renderDesktopFiles());
     document.addEventListener(events.SETTINGS_CHANGED, () => updateCognitiveOverlay());
+    document.addEventListener(events.DESKTOP_ARRANGE, () => arrangeDesktopIconsToGrid());
     document.addEventListener('qz:open-app', (e) => openApp(e.detail.appId));
+    window.addEventListener('resize', () => alignDesktopIconsToGrid());
 
     renderDesktopFiles();
     renderStartMenu();
@@ -278,14 +286,65 @@ function renderWindowList() {
     });
 }
 
+function getGridBounds(grid) {
+    const rect = grid ? grid.getBoundingClientRect() : null;
+    return {
+        width: rect && rect.width > 0 ? rect.width : window.innerWidth,
+        height: rect && rect.height > 0 ? rect.height : Math.max(0, window.innerHeight - 40)
+    };
+}
+
+function getDesktopItemKeys() {
+    return [
+        ...DESKTOP_SHORTCUTS.map((sc) => `app:${sc.id}`),
+        ...state.files.map((f) => String(f.id))
+    ];
+}
+
+export function alignDesktopIconsToGrid() {
+    const grid = document.getElementById('desktopFilesGrid');
+    if (!grid) return;
+    const bounds = getGridBounds(grid);
+    const activeKeys = getDesktopItemKeys();
+    const { positions, changed } = alignPositionsToGrid(activeKeys, state.iconPositions, bounds);
+    if (changed) {
+        state.iconPositions = positions;
+        writeLS('quinzuoIconPos', state.iconPositions);
+        renderDesktopFiles();
+    }
+}
+
+export function arrangeDesktopIconsToGrid() {
+    const grid = document.getElementById('desktopFilesGrid');
+    if (!grid) return;
+    const bounds = getGridBounds(grid);
+    const activeKeys = getDesktopItemKeys();
+    const { positions, changed } = arrangePositionsToGrid(activeKeys, state.iconPositions, bounds);
+    if (changed) {
+        state.iconPositions = positions;
+        writeLS('quinzuoIconPos', state.iconPositions);
+        renderDesktopFiles();
+    }
+}
+
 export function renderDesktopFiles() {
     const grid = document.getElementById('desktopFilesGrid');
     if (!grid) return;
     grid.innerHTML = '';
 
-    const rowsPerCol = Math.max(4, Math.floor((window.innerHeight - 64) / 96));
+    const bounds = getGridBounds(grid);
+    grid.classList.add('grid-aligned');
+    grid.dataset.alignGrid = 'true';
 
-    const bindDesktopItem = (item, posKey, onOpen) => {
+    const activeKeys = getDesktopItemKeys();
+    const { positions, changed } = alignPositionsToGrid(activeKeys, state.iconPositions, bounds);
+    if (changed) {
+        state.iconPositions = positions;
+        writeLS('quinzuoIconPos', state.iconPositions);
+    }
+
+    const bindDesktopItem = (item, rawPosKey, onOpen) => {
+        const posKey = String(rawPosKey);
         item.onclick = (e) => {
             e.stopPropagation();
             document.querySelectorAll('.desktop-file.selected').forEach((el) => el.classList.remove('selected'));
@@ -297,24 +356,67 @@ export function renderDesktopFiles() {
             document.querySelectorAll('.desktop-file.selected').forEach((el) => el.classList.remove('selected'));
             item.classList.add('selected', 'dragging');
             const rect = grid.getBoundingClientRect();
-            const shiftX = e.clientX - item.getBoundingClientRect().left;
-            const shiftY = e.clientY - item.getBoundingClientRect().top;
+            const itemRect = item.getBoundingClientRect();
+            const shiftX = e.clientX - itemRect.left;
+            const shiftY = e.clientY - itemRect.top;
+            const startX = e.clientX;
+            const startY = e.clientY;
+            let currentLeft = parseFloat(item.style.left) || 0;
+            let currentTop = parseFloat(item.style.top) || 0;
+            let moved = false;
+            let previewEl = null;
+
+            const updatePreview = (pos) => {
+                if (!previewEl) {
+                    previewEl = document.createElement('div');
+                    previewEl.className = 'desktop-grid-preview';
+                    grid.appendChild(previewEl);
+                }
+                previewEl.style.left = `${pos.left}px`;
+                previewEl.style.top = `${pos.top}px`;
+            };
 
             const move = (ev) => {
+                if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 3) return;
+                moved = true;
                 let left = ev.clientX - shiftX - rect.left;
                 let top = ev.clientY - shiftY - rect.top;
-                if (cogStats.impulsosRegulados) {
-                    left = Math.max(0, Math.min(left, rect.width - 90));
-                    top = Math.max(0, Math.min(top, rect.height - 80));
-                }
+                left = Math.max(0, Math.min(left, Math.max(0, rect.width - DESKTOP_GRID.iconWidth)));
+                top = Math.max(0, Math.min(top, Math.max(0, rect.height - DESKTOP_GRID.iconHeight)));
+                currentLeft = left;
+                currentTop = top;
                 item.style.left = `${left}px`;
                 item.style.top = `${top}px`;
+
+                const snapped = snapPositionToGrid(
+                    posKey,
+                    { left, top },
+                    getDesktopItemKeys(),
+                    state.iconPositions,
+                    getGridBounds(grid)
+                );
+                updatePreview(snapped);
             };
             const up = () => {
                 document.removeEventListener('mousemove', move);
                 document.removeEventListener('mouseup', up);
                 item.classList.remove('dragging');
-                state.iconPositions[posKey] = { left: parseInt(item.style.left) || 0, top: parseInt(item.style.top) || 0 };
+                if (previewEl) {
+                    previewEl.remove();
+                    previewEl = null;
+                }
+                if (!moved) return;
+
+                const snapped = snapPositionToGrid(
+                    posKey,
+                    { left: currentLeft, top: currentTop },
+                    getDesktopItemKeys(),
+                    state.iconPositions,
+                    getGridBounds(grid)
+                );
+                item.style.left = `${snapped.left}px`;
+                item.style.top = `${snapped.top}px`;
+                state.iconPositions[posKey] = snapped;
                 writeLS('quinzuoIconPos', state.iconPositions);
             };
             document.addEventListener('mousemove', move);
@@ -324,18 +426,13 @@ export function renderDesktopFiles() {
     };
 
     // Atalhos padrão do sistema na área de trabalho (sempre disponíveis ao iniciar)
-    DESKTOP_SHORTCUTS.forEach((sc, idx) => {
+    DESKTOP_SHORTCUTS.forEach((sc) => {
         const posKey = `app:${sc.id}`;
         const item = document.createElement('div');
         item.className = 'desktop-file flex flex-col items-center gap-1 z-10';
         item.dataset.appId = sc.id;
         item.dataset.name = sc.name;
 
-        if (!state.iconPositions[posKey]) {
-            const col = Math.floor(idx / rowsPerCol);
-            const row = idx % rowsPerCol;
-            state.iconPositions[posKey] = { left: 12 + col * 92, top: 12 + row * 94 };
-        }
         item.style.left = `${state.iconPositions[posKey].left}px`;
         item.style.top = `${state.iconPositions[posKey].top}px`;
 
@@ -350,20 +447,15 @@ export function renderDesktopFiles() {
         grid.appendChild(item);
     });
 
-    state.files.forEach((f, fileIdx) => {
-        const index = fileIdx + DESKTOP_SHORTCUTS.length;
+    state.files.forEach((f) => {
+        const posKey = String(f.id);
         const item = document.createElement('div');
         item.className = 'desktop-file flex flex-col items-center gap-1 z-10';
         item.dataset.id = f.id;
         item.dataset.name = f.name;
 
-        if (!state.iconPositions[f.id]) {
-            const col = Math.floor(index / rowsPerCol);
-            const row = index % rowsPerCol;
-            state.iconPositions[f.id] = { left: 12 + col * 92, top: 12 + row * 94 };
-        }
-        item.style.left = `${state.iconPositions[f.id].left}px`;
-        item.style.top = `${state.iconPositions[f.id].top}px`;
+        item.style.left = `${state.iconPositions[posKey].left}px`;
+        item.style.top = `${state.iconPositions[posKey].top}px`;
 
         let icon = '📄';
         let label = f.name;
@@ -383,7 +475,7 @@ export function renderDesktopFiles() {
             <span class="desktop-file-icon">${icon}</span>
             <span class="desktop-file-label">${escapeHtml(label)}</span>`;
 
-        bindDesktopItem(item, f.id, () => openFile(f));
+        bindDesktopItem(item, posKey, () => openFile(f));
         grid.appendChild(item);
     });
 }
