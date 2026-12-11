@@ -1,7 +1,7 @@
 # Quinzuo OS 2.0
 
 Uma aplicação web construída em Node.js que simula um ambiente de sistema operacional, contando com persistência de dados local via SQLite (`vhd.sqlite`) e ferramentas integradas.
-
+[atualização na nova branch]
 ## 🚀 Funcionalidades
 
 - **Interface Web (Web OS):** Frontend servido a partir da pasta `public/` simulando a experiência de um sistema operacional no navegador.
